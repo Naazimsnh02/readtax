@@ -1,3 +1,4 @@
+import itertools
 import pathlib
 import random
 import statistics
@@ -20,6 +21,25 @@ class Expected(unittest.TestCase):
         mean, deviation = expected([weight / sum(weights) for weight in weights], 400)
         self.assertAlmostEqual(mean, statistics.mean(drawn), delta=0.5)
         self.assertAlmostEqual(deviation, statistics.stdev(drawn), delta=0.25)
+
+    def test_they_are_exact_for_few_touches_too(self):
+        for rates, touches in (([0.2] * 5, 3), ([0.7, 0.2, 0.1], 4), ([0.5, 0.5], 9), ([0.25] * 4, 6), ([0.9, 0.1], 5)):
+            with self.subTest(rates=rates, touches=touches):
+                chance = {}
+                for hit in itertools.product(range(len(rates)), repeat=touches):
+                    pages, odds = len(set(hit)), 1.0
+                    for one in hit:
+                        odds *= rates[one]
+                    chance[pages] = chance.get(pages, 0) + odds
+                mean = sum(pages * odds for pages, odds in chance.items())
+                spread = sum((pages - mean) ** 2 * odds for pages, odds in chance.items())
+                told = expected(rates, touches)
+                self.assertAlmostEqual(told[0], mean)
+                self.assertAlmostEqual(told[1], spread ** 0.5, places=6)
+
+    def test_no_touch_and_a_single_page(self):
+        self.assertEqual(expected([1.0], 0), (0, 0))
+        self.assertEqual(expected([1.0], 5), (1, 0))
 
     def test_objects_on_one_page_share_its_chance(self):
         self.assertEqual(by_page([7, 7, 9], [1, 2, 1]), {7: 0.75, 9: 0.25})

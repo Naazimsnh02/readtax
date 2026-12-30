@@ -28,6 +28,7 @@ status=0
 bin/readtax run "$point" --forecast forecast.json --budget 20MiB --json touch.json -- \
   redis-benchmark -t get -n 20000 -r 1000000 -q || status=$?
 [ $status = 3 ] || { echo "expected to be over budget (3), got $status"; exit 1; }
+jq -e .forecast.holds touch.json > /dev/null || { echo "the forecast did not hold"; exit 1; }
 
 echo; echo "== The same reads by a client that asks Redis not to stamp them"
 awk 'BEGIN { srand(7); print "CLIENT NO-TOUCH ON"; for (n = 0; n < 20000; n++) printf "GET key:%012d\n", rand() * 1000000 }' > quiet.txt

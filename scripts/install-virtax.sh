@@ -44,3 +44,7 @@ if [ -n "${GITHUB_ENV:-}" ]; then
   echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 fi
 VIRTAX_API=$addr VIRTAX_API_KEY=$key ~/.local/bin/vx node list
+if [ -z "${GITHUB_ENV:-}" ]; then   # say how to sign in, not the key itself
+  printf '\nTo use vx in this shell:\n  export PATH="$HOME/.local/bin:$PATH" VIRTAX_API=%s VIRTAX_API_KEY="$(cat %q)"\n' \
+    "$addr" "$work/.virtax-state/api-key"
+fi

@@ -6,26 +6,43 @@ every touch misses it. With p the chance that a touch lands on a page, and n tou
     expected pages = sum over pages of 1 - (1 - p)^n
 
 The spread is that of the occupancy problem: pages that are hit leave fewer touches for others,
-so the variance is a little under that of independent pages.
+so the variance is under that of independent pages, by this for each two pages i and j:
+
+    (1 - p_i)^n (1 - p_j)^n - (1 - p_i - p_j)^n
+
+With r = p / (1 - p) that is -(1 - p_i)^n (1 - p_j)^n * sum over k >= 1 of C(n, k) (-r_i r_j)^k, and
+each term of it, taken over all pairs, needs only two sums over the pages.
 """
 import json
 import math
 import pathlib
 
 SIGMAS = 3
+NEVER = 1e-15   # a chance too small to matter
 
 EXTRA = 3   # pages: Redis writes to one or two header pages for reasons of its own (experiments/blind.py)
 
 
 def expected(rates, touches):
     """Mean and standard deviation of the number of pages touched."""
-    mean = spread = pull = 0.0
+    mean = spread = 0.0
+    terms, ratios = [], []
     for rate in rates:
-        missed = math.exp(touches * math.log1p(-rate)) if rate < 1 else 0.0
+        missed = math.exp(touches * math.log1p(-rate)) if rate < 1 else float(touches == 0)
         mean += 1 - missed
         spread += missed * (1 - missed)
-        pull += rate * missed / (1 - rate) if rate < 1 else 0.0
-    return mean, math.sqrt(max(0.0, spread - touches * pull * pull))
+        if missed > NEVER and rate < 1:   # a page that is sure to be hit pulls on no other
+            terms.append(missed)
+            ratios.append(rate / (1 - rate))
+    most = max(ratios, default=0.0) ** 2
+    for k in range(1, touches + 1):
+        step = math.sqrt((touches - k + 1) / k)
+        terms = [term * ratio * step for term, ratio in zip(terms, ratios)]
+        pairs = math.fsum(terms) ** 2 - math.fsum(term * term for term in terms)
+        spread += -pairs if k % 2 else pairs
+        if pairs < NEVER and (touches - k) * most < k + 1:   # from here on each term is less than the one before
+            break
+    return mean, math.sqrt(max(0.0, spread))
 
 
 def by_page(offsets, weights=None):

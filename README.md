@@ -1,12 +1,14 @@
 # Read Tax
 
-**Forks share memory until they write. Many programs write when they only read. Read Tax finds
-those writes on [virtax](https://virtax.dev), says what the written pages hold, and predicts how many
-of them a number of reads will make.**
+[![test](https://github.com/Naazimsnh02/readtax/actions/workflows/test.yml/badge.svg)](https://github.com/Naazimsnh02/readtax/actions/workflows/test.yml)
 
-Redis normally stamps an access time in the header of each value it looks up. CPython writes a reference count
-in nearly every object it uses. Forks start from a *point*, a machine captured while it ran. In a fork each such write makes a 4 KiB page
-private, so a fork that was only *read* can end up with tens of MiB of its own.
+**A memory profiler for [virtax](https://virtax.dev) forks. It predicts how many pages reads will make private,
+measures what a command really costs a fork, and fails CI when that is over budget.**
+
+Forks share memory until they write, and many programs write when they only read. Redis
+[stamps an access time](https://github.com/redis/redis/blob/7.2/src/db.c) in the header of each value it looks up, and
+CPython writes a reference count in nearly every object it uses. The first such write to a shared 4 KiB page makes it private, so a fork that was
+only *read* can end up with tens of MiB of its own. Read Tax finds those pages and says what they hold.
 
 ![The memory of two forks after the same 10,000 reads](docs/pages.png)
 
@@ -15,10 +17,10 @@ private, so a fork that was only *read* can end up with tens of MiB of its own.
 | Redis with a million small values, 100,000 Zipf reads | **40.9 MiB** |
 | Redis, the same reads after `CLIENT NO-TOUCH ON` | **3.6 MiB** |
 | CPython, reading 500,000 rows (a million objects) | **55.5 MiB** |
-| CPython, the same after `gc.freeze()`, the usual advice | **55.6 MiB** |
+| CPython, the same after [`gc.freeze()`](https://docs.python.org/3/library/gc.html#gc.freeze), the usual advice | **55.6 MiB** |
 | CPython, the 500,000 numbers in an `array` | **1.6 MiB** |
 
-Redis: median of 6 fleets of 8 forks, 20-byte values. CPython: median of 3 runs. The picture is one run of
+Forks start from a *point*, a machine captured while it ran. Redis: median of 6 fleets of 8 forks, 20-byte values. CPython: median of 3 runs. The picture is one run of
 10,000 uniform reads. [All results](#results).
 
 ## What it does
@@ -49,28 +51,39 @@ The other 2475 new pages hold no header: replies, tables, the kernel's own. They
 Budget: 20.0 MiB a fork. OVER BUDGET.
 ```
 
-`explain` and `run` work for any program. `forecast` needs to know where the objects are: it finds
+`explain` and `run` work for any program in an x86-64 Linux guest that has `/proc` and lets the helper run as root. `forecast` needs to know where the objects are: it finds
 them itself for Redis, and for any other program takes a list of addresses (`--addresses`), such
 as [`experiments/catalogue.py`](experiments/catalogue.py) makes with `id()`.
 
+## What is new
+
+All of Read Tax was built during the hackathon. It adds to virtax:
+
+- **Prediction, page by page.** It names the pages that hold a program's object headers and will be written by a given
+  set of reads. The experiments check that set against virtax's own list, in both directions.
+- **Prediction from popularity.** It gives the number of those pages, with a range, from how often each key is
+  read. In the experiments each forecast was sealed before its run.
+- **A memory budget for any command.** `readtax run` measures a command in a throwaway fork, says what its new pages
+  hold, and ends with an exit status that CI can use.
+
 ## How to run it
 
-You need a virtax worker (x86-64), `vx` signed in, and Python 3.10, `jq`, `make` and a C compiler with its library
-(`build-essential` on Ubuntu). There is nothing to install from PyPI. Run it on the worker, where it reads virtax's host module
-with `sudo`, which must not ask for a password, or set `READTAX_WORKER=user@worker` to have it do that over SSH, on the same terms.
+**You need** a virtax worker (x86-64) with `vx` signed in, Python 3.10, `jq`, `make`, a C compiler with its library
+(`build-essential` on Ubuntu), and `sudo` that does not ask for a password, to read virtax's host module. Nothing is installed from PyPI.
 
 ```sh
 git clone https://github.com/Naazimsnh02/readtax && cd readtax
 bash scripts/quickstart.sh     # about 4 minutes: makes a Redis with a million keys, then all three commands
 ```
 
-It leaves its machine, disk, network and point, all named `shop`, for you to try more on.
+The quick start leaves its machine, disk, network and point, whose names begin with `shop`, for you to try more on.
 
-No worker? [`scripts/install-virtax.sh`](scripts/install-virtax.sh) makes a throwaway Ubuntu machine with KVM
-into one. It changes SSH and firewall settings, so do not run it on a machine you care for. That is how
-[CI](.github/workflows/test.yml) runs the quick start whenever the code changes, on GitHub's free runners.
-
-`make test` runs the unit tests; those of the guest helper need root.
+- **From another computer:** set `READTAX_WORKER=user@worker` to read the host module over SSH, on the same terms.
+- **Without a worker:** [`scripts/install-virtax.sh`](scripts/install-virtax.sh) turns a throwaway Ubuntu machine with KVM into
+  one. It changes SSH and firewall settings, so use a machine you can discard. It ends by
+  printing how to sign `vx` in. [CI](.github/workflows/test.yml) runs the
+  quick start this way on GitHub's free runners whenever the code changes.
+- **Unit tests:** `make test`. Those of the guest helper need root.
 
 ## How it works
 
@@ -82,14 +95,19 @@ into one. It changes SSH and firewall settings, so do not run it on a machine yo
 3. **Where does a guest page lie?** Above 3 GiB a machine's memory has a hole, so a guest page number is not
    an offset. [`layout.py`](readtax/layout.py) allows for it.
 4. **What would reads cost?** With `p` the chance that one read lands on a page, `n` reads make
-   `Σ 1 − (1 − p)ⁿ` pages private. [`forecast.py`](readtax/forecast.py) gives that with a 3σ range.
+   `Σ 1 − (1 − p)ⁿ` pages private. [`forecast.py`](readtax/forecast.py) gives that with a range of three standard deviations,
+   which allow for pages competing for the same reads.
 5. **What is only noise?** A fork takes 6 to 7.5 MiB by itself when it starts, more if the machine it was captured from
-   is larger. The command is sent into the fork at once but starts after 25 s, when that is over. `readtax run` also leaves a second fork idle beside it.
+   is larger. The command is sent into the fork at once but starts after 25 s, when most of that is over. `readtax run` also leaves
+   a second fork idle beside it, to show what is still going on.
+
+### Safe to run
 
 `forecast` and `run` work in throwaway forks and remove them, also after an error, Ctrl-C or a cancelled job. If one cannot
 be removed they name it and end with an error; after `kill -9` look for machines, disks and networks named `readtax-`.
 A fork may be a copy of a server that does real work, so each is alone on an empty network, with no way out. `--network` puts it on a
-network you choose, and only `--sends` lets it out to the internet. `explain` puts its helper in the machine you name, in `/tmp`, and takes it out again.
+network you choose, and only `--sends` lets it out to the internet. `explain` puts its helper in the machine you name, in
+`/tmp` under a name of its own, takes it out again, and touches no other file there.
 
 ## Results
 
@@ -136,9 +154,9 @@ larger values and many reads most of it is replies, which are not forecast.
 
 Given the exact reads, the same map names the exact pages: in these 60 runs **no predicted page was missed**. In about half
 of them one or two other header pages were written. For each point they are the same one or two every time, also with
-NO-TOUCH and for keys that do not exist, so they are not stamps; it seems Redis keeps something else there that it writes.
+NO-TOUCH and for keys that do not exist, so they are not stamps. `readtax run` allows for up to three.
 
-At 100,000 reads nearly every header page is reached, so there the forecast is an easy one. The sealed forecasts are in
+At 100,000 reads nearly every header page is reached, so those rows are the least demanding test. The sealed forecasts are in
 [`sealed.tar.xz`](results/sealed.tar.xz), with their hashes as [logged](results/sealed.txt) in the
 [run](https://github.com/Naazimsnh02/readtax/actions/runs/52756499141).
 
@@ -208,23 +226,16 @@ runners, private pages cost far more: there the first pass took 1.2 to 1.5 s.
 - Only Redis 7.2 and Python 3.13 were measured, at one million values or objects.
 - It reads virtax's module interface at version 2, and refuses any other.
 
-## What is new
-
-That reads can write is well known. [Redis's source](https://github.com/redis/redis/blob/7.2/src/db.c)
-says so where it stamps values, [Python's manual](https://docs.python.org/3/library/gc.html#gc.freeze) offers
-`gc.freeze()` for forks, and other entries measure related things on virtax: [vxpg](https://github.com/gifarz/vxpg) finds PostgreSQL's hint-bit
-writes, removes them, and counts a fork's private pages by table from the same `HOLDS` list, [kiln](https://github.com/kabirrajsingh/kiln) compares forks of points with and without `VACUUM FREEZE`,
-[vxlet](https://github.com/Manuel-dev01/vxlet) calls `gc.freeze()` before
-it captures, [Rewind](https://github.com/BashaarJavaid/rewind) shows which pages an input wrote and whose they were, and
-[awayctl](https://github.com/Alvinagustus/awayctl) shows how much of a machine is shared. What we did not find elsewhere:
-
-- the pages that hold a program's object headers, predicted one by one and checked as a set, both ways;
-- the number of those pages predicted from how popular each key is, sealed before the run, and held to a range;
-- a budget of private memory for any command, with an exit status.
-
 ## Layout
 
-`readtax/` is the tool (Python, standard library only), `guest/helper.c` what runs inside a fork,
-`experiments/` one script for each table above, `results/` what they wrote.
+| Path | What it is |
+| --- | --- |
+| [`readtax/`](readtax) | the tool, in Python's standard library only |
+| [`guest/helper.c`](guest/helper.c) | the static helper that runs inside a fork |
+| [`experiments/`](experiments) | the scripts behind the tables above |
+| [`results/`](results) | the raw output they wrote |
+| [`tests/`](tests) | unit tests |
 
-MIT licence. Not affiliated with virtax. Built with AI help (Claude Code).
+## Licence
+
+[MIT](LICENSE). Read Tax is an independent project, not affiliated with virtax.

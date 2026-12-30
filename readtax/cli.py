@@ -21,6 +21,12 @@ def size(text):
     return float(match[1]) * UNITS[match[2].upper()]
 
 
+def count(text):
+    if not text.isdecimal():
+        raise argparse.ArgumentTypeError(f"{text!r} is no number of reads")
+    return int(text)
+
+
 def named(owner):
     return f"{owner['program']} ({owner['pid']})  {owner['what']}" if owner["pid"] else owner["what"]
 
@@ -28,18 +34,15 @@ def named(owner):
 def table(found, most):
     lines = [f"{mib(one['pages']):9.2f} MiB {one['pages']:8}  {named(one)}" for one in found[:most]]
     if rest := found[most:]:
-        count = sum(one["pages"] for one in rest)
-        lines.append(f"{mib(count):9.2f} MiB {count:8}  {len(rest)} smaller")
+        pages = sum(one["pages"] for one in rest)
+        lines.append(f"{mib(pages):9.2f} MiB {pages:8}  {len(rest)} smaller")
     return "\n".join(lines)
 
 
 def explain(options):
     told = look(options.machine)
-    try:
-        vx.put_helper(options.machine)
+    with vx.helper_in(options.machine):
         found = owners(options.machine, told["pages"], told["size"])
-    finally:
-        vx.execute(options.machine, "rm", "-f", vx.INSIDE)
     answer = {"machine": options.machine, "size": told["size"], "held": told["held"], "put away": told["away"],
               "zero entries": told["zero"], "owners": found}
     print(f"{options.machine} has {mib(told['held'] + told['away']):.1f} MiB of its own, of {mib(told['size'] // 4096):.0f} MiB"
@@ -122,7 +125,7 @@ def run(options):
 
 def main(words=None):
     parser = argparse.ArgumentParser(prog="readtax", description="Why is this fork's memory private?",
-                                     epilog=f"Ends with {OVER} when over budget, {WRONG} when a forecast did not hold.")
+                                     epilog=f"Ends with {OVER} when over budget, {WRONG} when only a forecast did not hold.")
     commands = parser.add_subparsers(dest="action", required=True, metavar="COMMAND")
 
     def command(name, does, about):
@@ -152,7 +155,7 @@ def main(words=None):
     which.add_argument("--redis", action="store_true", help="the headers of a Redis's values")
     which.add_argument("--addresses", metavar="FILE", help="hex addresses of objects' headers, a weight after each if wanted")
     one.add_argument("--process", help="with --addresses: the program they are in, by name or pid")
-    one.add_argument("--touches", type=int, metavar="N", help="how many reads")
+    one.add_argument("--touches", type=count, metavar="N", help="how many reads")
     one.add_argument("--weights", metavar="FILE", help="with --redis: a key and how often it is read, one to a line")
     one.add_argument("--trace", metavar="FILE", help="with --redis: the very keys read, in place of --touches")
     one.add_argument("--network")

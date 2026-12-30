@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from readtax import cli, measure
+from readtax import cli, measure, redis, vx
 
 
 def told(pages, held=None, away=0, zero=0):
@@ -45,6 +45,54 @@ class Run(unittest.TestCase):
         self.assertEqual([cli.size(text) for text in ("4096", "1.5K", "40MiB", "2g")], [4096, 1536, 40 << 20, 2 << 30])
         with self.assertRaises(Exception):
             cli.size("forty")
+
+
+class Guest(unittest.TestCase):
+    """What is done to the files of a machine that goes on running."""
+
+    def explain(self, fail=None):
+        """The files of a guest that has some with our old names, and what explain ended with."""
+        files = {"/tmp/readtax-guest": "not ours", "/tmp/readtax-keys": "not ours"}
+
+        def fake(*words, **_):
+            _, _, verb, _, path = words[:5]
+            if verb == "write":
+                files[path] = "half" if fail == "write" else "helper"
+            if verb == fail:
+                raise vx.Failed("refused")
+            if verb == "remove":
+                del files[path]
+
+        with tempfile.NamedTemporaryFile() as helper, mock.patch.object(vx, "HELPER", pathlib.Path(helper.name)), \
+                mock.patch.object(vx, "vx", fake), mock.patch.object(vx, "left", []), \
+                mock.patch.object(cli, "look", lambda _: told({1})), mock.patch.object(cli, "owners", lambda *_: []), \
+                mock.patch.object(vx, "tidy_when_stopped"), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as wrong:
+            code = cli.main(["explain", "mch_a"])
+        return files, code, wrong.getvalue()
+
+    def test_explain_takes_out_its_helper_and_no_other_file(self):
+        for fail, code in ((None, 0), ("write", 1)):
+            with self.subTest(fail=fail):
+                files, ended, _ = self.explain(fail)
+                self.assertEqual((sorted(files), ended), (["/tmp/readtax-guest", "/tmp/readtax-keys"], code))
+
+    def test_a_helper_that_stays_is_named(self):
+        _, code, wrong = self.explain("remove")
+        self.assertEqual(code, 1)
+        self.assertIn(vx.INSIDE, wrong)
+
+    def test_redis_is_always_asked_for_its_keys(self):
+        asked = []
+
+        def execute(_, *words, **__):
+            asked.append(words)
+            return "10\n20\n" if words[-1] == redis.ADDRESSES else "a\nb\n" if words[0] == "cat" else "7\n"
+
+        with mock.patch.object(vx, "execute", execute), mock.patch.object(redis, "frames", lambda *_: [1, 2]):
+            self.assertEqual(redis.headers("mch_a"), (["a", "b"], [1, 2]))
+        self.assertEqual(asked[0], ("sh", "-c", redis.SCAN))
+        self.assertIn(vx.MARK, redis.KEYS)
 
 
 if __name__ == "__main__":

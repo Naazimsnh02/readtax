@@ -3,6 +3,7 @@ import contextlib
 import json
 import os
 import pathlib
+import secrets
 import signal
 import subprocess
 import sys
@@ -11,7 +12,8 @@ import time
 
 HERE = pathlib.Path(__file__).parent
 HELPER = pathlib.Path(os.environ.get("READTAX_GUEST", HERE.parent / "build" / "readtax-guest"))
-INSIDE = "/tmp/readtax-guest"
+MARK = secrets.token_hex(8)   # in the name of every file put in a guest: no file there is taken for ours
+INSIDE = f"/tmp/readtax-guest-{MARK}"
 left = []   # what could not be removed
 
 
@@ -98,6 +100,24 @@ def put_helper(machine):
     if not HELPER.exists():
         raise Failed(f"{HELPER} is not built: run `make` in Read Tax's directory first")
     put(machine, INSIDE, HELPER.read_bytes(), "755")
+
+
+@contextlib.contextmanager
+def helper_in(machine):
+    """The helper in a machine that goes on running, for as long as the `with` lasts."""
+    there = False
+    try:
+        put_helper(machine)
+        there = True
+        yield
+    finally:
+        with unbroken():
+            try:
+                vx("machine", "fs", "remove", machine, INSIDE)
+            except Failed as error:
+                if there:   # else it may never have come to be
+                    left.append(INSIDE)
+                    print(f"readtax: {INSIDE} was not removed from {machine}: {error}", file=sys.stderr)
 
 
 def capture(machine, name):

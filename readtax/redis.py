@@ -6,10 +6,10 @@ thrown away. Fork the point you would use anyway: the addresses are the point's.
 from readtax import vx
 from readtax.measure import frames
 
-KEYS, TOLD = "/tmp/readtax-keys", "/tmp/readtax-told"
+KEYS, TOLD = f"/tmp/readtax-keys-{vx.MARK}", f"/tmp/readtax-told-{vx.MARK}"
+SCAN = f"redis-cli --scan > {KEYS}"
 ADDRESSES = f"""
 set -e
-[ -s {KEYS} ] || redis-cli --scan > {KEYS}
 sed 's/^/DEBUG OBJECT /' {KEYS} | redis-cli > {TOLD}
 sed -n 's/^Value at:0x\\([0-9a-f]*\\) .*/\\1/p' {TOLD}
 """
@@ -19,6 +19,8 @@ def headers(machine, keys=None):
     """The keys, and the guest page of each value's header."""
     if keys:
         vx.put(machine, KEYS, "".join(f"{key}\n" for key in keys))
+    else:
+        vx.execute(machine, "sh", "-c", SCAN)
     addresses = [int(line, 16) for line in vx.execute(machine, "sh", "-c", ADDRESSES).split()]
     keys = keys or vx.execute(machine, "cat", KEYS).splitlines()
     if len(addresses) != len(keys):
