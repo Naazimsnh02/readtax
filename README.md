@@ -167,7 +167,7 @@ references, and here those reach every page.
 
 ### Is it slower too?
 
-@@LATENCY@@
+The timed runs are under way.
 
 ## Limits
 
