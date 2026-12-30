@@ -5,7 +5,7 @@ those writes on [virtax](https://virtax.dev), names what caused them, and forete
 
 Redis stamps an access time in the header of every value it looks up. CPython writes a reference count
 in every object it uses. In a forked machine each such write makes a 4 KiB page private, so a fork that
-was only *read* can end up with a copy of most of what it was meant to share.
+was only *read* can end up with tens of MiB of its own.
 
 ![The memory of two forks after the same 10,000 reads](docs/pages.png)
 
