@@ -47,6 +47,7 @@ def main(value_size, seed):
             "forecast": blind.get("forecast", ""), "range": f"{blind['low']} to {blind['high']}" if blind else "",
             "observed": page_by_page["observed"], "holds": blind.get("holds", ""), "correct": page_by_page["correct"],
             "missed": page_by_page["missed"], "not foretold": page_by_page["unexpected"],
+            "not foretold pages": page_by_page["unexpected pages"],
             "owned before": page_by_page["owned before"], "blind": blind})
         print(json.dumps(found), flush=True)
         return found

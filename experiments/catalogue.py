@@ -7,6 +7,7 @@ Answers how long each pass took, in nanoseconds.
 import array
 import gc
 import http.server
+import os
 import sys
 import time
 
@@ -26,6 +27,8 @@ port = int(sys.argv[1])
 if sys.argv[2] == "freeze":
     gc.collect()
     gc.freeze()
+with open(f"/tmp/pid-{port}", "w") as out:
+    out.write(str(os.getpid()))
 with open(f"/tmp/addresses-{port}", "w") as out:
     out.writelines(f"{id(row):x}\n{id(row.price):x}\n" for row in rows)
 

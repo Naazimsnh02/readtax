@@ -66,7 +66,8 @@ class Forecast:
         if self.certain is not None:
             foretold = self.certain - before
             told |= {"correct": len(seen & foretold), "missed": len(foretold - seen),
-                     "unexpected": len(seen - foretold), "holds": seen == foretold}
+                     "unexpected": len(seen - foretold),
+                     "unexpected pages": sorted(seen - foretold)[:20], "holds": seen == foretold}
         return told
 
     def write(self, path):

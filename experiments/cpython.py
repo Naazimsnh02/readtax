@@ -29,8 +29,7 @@ def main(seed):
     with forks(point, "map") as (mapper,):
         size = look(mapper)["size"]
         for port in (8001, 8002):
-            pid = vx.execute(mapper, "sh", "-c", f"grep -l 'catalogue.py.{port}' /proc/[0-9]*/cmdline | grep -v self"
-                             " | while read f; do d=${f%/cmdline}; [ \"$(cat $d/comm)\" = python3 ] && echo ${d#/proc/}; done").split()[-1]
+            pid = vx.execute(mapper, "cat", f"/tmp/pid-{port}").strip()
             addresses = [int(one, 16) for one in vx.execute(mapper, "cat", f"/tmp/addresses-{port}").split()]
             held = offsets(frames(mapper, pid, addresses), size)
             foretold[port] = by_page(held), set(held), len(held)
