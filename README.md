@@ -1,7 +1,7 @@
 # Read Tax
 
 **Forks share memory until they write. Many programs write when they only read. Read Tax finds
-those writes on [virtax](https://virtax.dev), says what the written pages hold, and foretells their cost.**
+those writes on [virtax](https://virtax.dev), says what the written pages hold, and predicts their cost.**
 
 Redis normally stamps an access time in the header of each value it looks up. CPython writes a reference count
 in nearly every object it uses. In a forked machine each such write makes a 4 KiB page private, so a fork that
@@ -105,7 +105,7 @@ Reading them instead makes none of them private, though the fork still grows by 
 on the larger machine. On the 4 GiB machine, taking guest page numbers for offsets would have
 missed 1,790 of the 3,000.
 
-### Can the cost be foretold?
+### Can the cost be predicted?
 
 The forecast is made from the page map and the popularity of the keys. It is written and its hash logged
 *before* the reads are drawn, with another seed. One million keys, 5 runs of each row.
@@ -127,7 +127,7 @@ The forecast is made from the page map and the popularity of the keys. It is wri
 
 The forecast is of header pages. *Memory* is everything the fork grew by, replies and kernel included.
 
-Given the exact reads, the same map names the exact pages: in these 60 runs **no foretold page was missed**. In about half
+Given the exact reads, the same map names the exact pages: in these 60 runs **no predicted page was missed**. In about half
 of them one or two other header pages were written. For each point they are the same one or two every time, also with
 NO-TOUCH and for keys that do not exist, so they are not stamps; it seems Redis keeps something else there that it writes.
 
@@ -153,14 +153,14 @@ reads cost 2.0 MiB (3 of 3 runs, [`replies.py`](experiments/replies.py)). So mea
 
 ### CPython
 
-500,000 rows, each an object with a float: a million objects, foretold from their addresses and read twice. The second
+500,000 rows, each an object with a float: a million objects, predicted from their addresses and read twice. The second
 pass finds the pages private already. 3 runs.
 
-| Data | Foretold and private | Missed | Grew by |
+| Data | Predicted and private | Missed | Grew by |
 | --- | --- | --- | --- |
 | objects | 41,354 | 0 | 55.5 MiB |
 | objects, after `gc.freeze()` | 41,356 | 0 | 55.6 MiB |
-| `array` of the same numbers | none foretold; 6 to 9 seen | 0 | 1.6 MiB |
+| `array` of the same numbers | none predicted; 6 to 9 seen | 0 | 1.6 MiB |
 
 `gc.freeze()` keeps the garbage collector from writing to objects. It does not stop reads from counting
 references, and here those reach every page.
@@ -190,8 +190,8 @@ CPython, and other entries measure related things on virtax: vxpg finds PostgreS
 writes and removes them, kiln compares forks of points with and without `VACUUM FREEZE`, vxlet calls `gc.freeze()` before
 it captures, Rewind shows which pages an input wrote and whose they were, and awayctl shows how much of a machine is shared. What we did not find elsewhere:
 
-- the pages that hold a program's object headers, foretold one by one and checked as a set, both ways;
-- the cost foretold from a workload's popularity, sealed before the run, and held to a range;
+- the pages that hold a program's object headers, predicted one by one and checked as a set, both ways;
+- the cost predicted from a workload's popularity, sealed before the run, and held to a range;
 - that as a command with a budget and an exit status, for any program.
 
 ## Layout

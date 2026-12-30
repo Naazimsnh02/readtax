@@ -140,7 +140,7 @@ def main(words=None):
     one.add_argument("--network", help="put the forks on this network, not the point's")
     one.add_argument("command", nargs="+", metavar="-- COMMAND")
 
-    one = command("forecast", forecast, "foretell how many pages a number of reads will make private")
+    one = command("forecast", forecast, "predict how many pages a number of reads will make private")
     one.add_argument("point")
     which = one.add_mutually_exclusive_group(required=True)
     which.add_argument("--redis", action="store_true", help="the headers of a Redis's values")
