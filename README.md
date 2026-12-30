@@ -10,6 +10,12 @@ Forks share memory until they write, and many programs write when they only read
 CPython writes a reference count in nearly every object it uses. The first such write to a shared 4 KiB page makes it private, so a fork that was
 only *read* can end up with tens of MiB of its own. Read Tax finds those pages and says what they hold.
 
+[![Watch the demo: Read Tax in 2 minutes 20 seconds](docs/video.png)](https://youtu.be/yoMImCCKFiw)
+
+**[Watch the demo](https://youtu.be/yoMImCCKFiw)** (2:20), with real output of a CI run.
+
+## What reads cost
+
 ![The memory of two forks after the same 10,000 reads: GET grew one by 26.0 MiB, and with CLIENT NO-TOUCH ON the other by 1.8 MiB](docs/pages.png)
 
 | One fork | Private memory it grew by |
