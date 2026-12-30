@@ -33,17 +33,18 @@ readtax run      POINT --budget 20MiB -- CMD what did CMD cost a fork, did the f
 This is real output, from [`scripts/quickstart.sh`](scripts/quickstart.sh):
 
 ```
-20000 touches will make 8506 ± 83 of them private: 33.2 MiB a fork.
+20000 touches will make 8506 ± 83 of them private: 33.2 MiB a fork, before replies and the like.
 ...
-In 3.09 s the command made this fork's own memory grow by 43.2 MiB (+11070 pages, -0).
+In 3.56 s the command made this fork's own memory grow by 42.8 MiB (+10953 pages, -0).
 A fork left alone for as long grew by 0.1 MiB.
 ...
 What the new pages are used for now:
 
-    33.96 MiB     8693  redis-server (1)  [anonymous]
-     6.48 MiB     1659  file cache
+    33.86 MiB     8667  redis-server (1)  [anonymous]
+     6.35 MiB     1625  file cache
      ...
-Forecast: 8506 header pages, between 8423 and 8590. Observed: 8502. It holds.
+Forecast: 8506 header pages, between 8423 and 8590. Observed: 8478. It holds.
+The other 2475 new pages hold no header: replies, tables, the kernel's own. They are not forecast.
 
 Budget: 20.0 MiB a fork. OVER BUDGET.
 ```
@@ -212,14 +213,14 @@ runners, private pages cost far more: there the first pass took 1.2 to 1.5 s.
 That reads can write is well known. [Redis's source](https://github.com/redis/redis/blob/7.2/src/db.c)
 says so where it stamps values, [Python's manual](https://docs.python.org/3/library/gc.html#gc.freeze) offers
 `gc.freeze()` for forks, and other entries measure related things on virtax: [vxpg](https://github.com/gifarz/vxpg) finds PostgreSQL's hint-bit
-writes and removes them, [kiln](https://github.com/kabirrajsingh/kiln) compares forks of points with and without `VACUUM FREEZE`,
+writes, removes them, and counts a fork's private pages by table from the same `HOLDS` list, [kiln](https://github.com/kabirrajsingh/kiln) compares forks of points with and without `VACUUM FREEZE`,
 [vxlet](https://github.com/Manuel-dev01/vxlet) calls `gc.freeze()` before
 it captures, [Rewind](https://github.com/BashaarJavaid/rewind) shows which pages an input wrote and whose they were, and
 [awayctl](https://github.com/Alvinagustus/awayctl) shows how much of a machine is shared. What we did not find elsewhere:
 
 - the pages that hold a program's object headers, predicted one by one and checked as a set, both ways;
 - the number of those pages predicted from how popular each key is, sealed before the run, and held to a range;
-- that as a command with a budget and an exit status, for any program.
+- a budget of private memory for any command, with an exit status.
 
 ## Layout
 
