@@ -1,10 +1,10 @@
 """Read-only view of which memory pages each machine owns, asked of virtax's host module.
 
 Speaks ABI 2 of /dev/virtax-control, as worker/kernel/zig/abi.zig (GPL-2.0-only OR MIT)
-defines it. Only the two listing calls are here. `written` is left out on purpose: it
+defines it. Only the three looking calls are here. `written` is left out on purpose: it
 clears marks that a live move depends on.
 
-Run as root on the worker:  python3 -m readtax.module MACHINE_ID
+Run as root on the worker:  python3 -m readtax.module MACHINE_ID   (or `held` for its totals)
 """
 import ctypes
 import errno
@@ -22,6 +22,7 @@ NO_SUCH_LAYER = 1
 HOLDS = struct.Struct("<64sQQQII")
 REGIONS = struct.Struct("<QQQQQ")
 LISTED = struct.Struct("<64s64s64sQQQII")
+HELD = struct.Struct("<QQQQQ")
 RUN = struct.Struct("<QQ")
 
 
@@ -31,6 +32,7 @@ def _readwrite(number, size):
 
 HOLDS_CALL = _readwrite(8, HOLDS.size)
 REGIONS_CALL = _readwrite(16, REGIONS.size)
+HELD_CALL = _readwrite(12, HELD.size)
 
 
 def _name(raw):
@@ -82,6 +84,14 @@ def holds(control, layer):
         return [(start // PAGE, size // PAGE) for start, size in runs]
 
 
+def held(control):
+    """Every machine's memory this worker holds, in bytes; shared layers count once."""
+    argument = bytearray(HELD.size)
+    fcntl.ioctl(control, HELD_CALL, argument)
+    in_memory, put_away, _, layers, regions_held = HELD.unpack(argument)
+    return {"in_memory": in_memory, "put_away": put_away, "layers": layers, "regions": regions_held}
+
+
 def of_machine(control, machine):
     mine = [one for one in regions(control) if one["memory"] == f"virtax-{machine}"]
     if len(mine) != 1:
@@ -94,4 +104,5 @@ def pages(runs):
 
 
 if __name__ == "__main__":
-    print(json.dumps(of_machine(open_control(), sys.argv[1])))
+    device = open_control()
+    print(json.dumps(held(device) if sys.argv[1] == "held" else of_machine(device, sys.argv[1])))

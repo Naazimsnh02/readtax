@@ -3,14 +3,17 @@
 `serve` keeps the arena and answers on a unix socket; `call` sends it one request from stdin.
 """
 import json
+import hashlib
 import mmap
 import os
+import random
 import re
 import socket
 import struct
 import subprocess
 import sys
 import ctypes
+import time
 
 PAGE = 4096
 SOCKET = "/run/readtax.sock"
@@ -78,16 +81,27 @@ class Agent:
         return {"done": len(pages), "sum": sum(self.arena[page * PAGE + 123] for page in pages)}
 
     def redis_fill(self, keys, value_size):
-        self_redis = Redis()
-        self_redis.many([("SET", f"key:{n:07}", f"{n:0{value_size}}"[:value_size]) for n in range(keys)])
-        return {"keys": int(self_redis.many([("DBSIZE",)])[0])}
+        redis = Redis()
+        for at in range(0, keys, 10_000):
+            redis.many([("SET", f"key:{n:07}", f"{n:0{value_size}}"[:value_size])
+                        for n in range(at, min(at + 10_000, keys))])
+        # A table still being rehashed is written by reads for a reason of its own.
+        while b"rehashing target" in redis.many([("DEBUG", "HTSTATS", "0")])[0]:
+            time.sleep(1)
+        memory = redis.many([("INFO", "memory")])[0].decode()
+        return {"keys": int(redis.many([("DBSIZE",)])[0]),
+                "used_memory": int(memory.split("used_memory:")[1].split()[0])}
 
-    def redis_map(self, keys):
+    def redis_map(self, keys, only_digest=False):
         """The page that holds each value object's header, where Redis keeps its access time."""
-        answers = Redis().many([("DEBUG", "OBJECT", f"key:{n:07}") for n in range(keys)])
-        addresses = [int(re.search(rb"at:0x([0-9a-f]+)", answer)[1], 16) for answer in answers]
+        redis, addresses = Redis(), []
+        for at in range(0, keys, 10_000):
+            answers = redis.many([("DEBUG", "OBJECT", f"key:{n:07}") for n in range(at, min(at + 10_000, keys))])
+            addresses += [int(re.search(rb"at:0x([0-9a-f]+)", answer)[1], 16) for answer in answers]
         pid = subprocess.run(["pidof", "redis-server"], capture_output=True, text=True, check=True).stdout.split()[0]
-        return {"addresses": addresses, "frames": frames(pid, addresses)}
+        found = frames(pid, addresses)
+        digest = hashlib.sha256(json.dumps(found).encode()).hexdigest()
+        return {"digest": digest} if only_digest else {"addresses": addresses, "frames": found, "digest": digest}
 
     def redis_get(self, keys, prefix="key", no_touch=False):
         redis = Redis()
@@ -96,8 +110,30 @@ class Agent:
         answers = redis.many([("GET", f"{prefix}:{n:07}") for n in keys])
         return {"asked": len(answers), "found": sum(answer is not None for answer in answers)}
 
+    def redis_get_random(self, reads, keys, seed, no_touch=False):
+        """Uniform random reads, kept to a few pages of its own: nothing read is held on to."""
+        redis, chance, found = Redis(), random.Random(seed), 0
+        if no_touch:
+            redis.many([("CLIENT", "NO-TOUCH", "ON")])
+        for at in range(0, reads, 100):
+            part = [("GET", f"key:{chance.randrange(keys):07}") for _ in range(min(100, reads - at))]
+            found += sum(answer is not None for answer in redis.many(part))
+        return {"asked": reads, "found": found}
+
     def ping(self):
         return {"redis": Redis().many([("INFO", "server")])[0].decode().split("redis_version:")[1].split()[0]}
+
+
+def run_later(agent, request):
+    """Runs a request some seconds after it was delivered, so that what delivering it
+    writes to memory is over before the measuring starts."""
+    armed = time.monotonic()
+    time.sleep(request.pop("after"))
+    try:
+        answer = getattr(agent, request.pop("op"))(**request)
+    except Exception as error:
+        return {"error": f"{type(error).__name__}: {error}"}
+    return {**answer, "ended": time.monotonic() - armed}
 
 
 def serve():
@@ -107,15 +143,24 @@ def serve():
     listener = socket.socket(socket.AF_UNIX)
     listener.bind(SOCKET)
     listener.listen()
+    kept = None
     while True:
         peer, _ = listener.accept()
+        later = None
         with peer, peer.makefile("rwb") as file:
             try:
                 request = json.loads(file.readline())
-                answer = getattr(agent, request.pop("op"))(**request)
+                if request["op"] == "result":
+                    answer = kept
+                elif "after" in request:
+                    later, answer = request, {"armed": True}
+                else:
+                    answer = getattr(agent, request.pop("op"))(**request)
             except Exception as error:
                 answer = {"error": f"{type(error).__name__}: {error}"}
             file.write(json.dumps(answer).encode() + b"\n")
+        if later:
+            kept = run_later(agent, later)
 
 
 def call():

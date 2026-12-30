@@ -10,6 +10,7 @@ class Abi(unittest.TestCase):
         self.assertEqual((module.HOLDS.size, module.REGIONS.size, module.LISTED.size), (96, 40, 224))
         self.assertEqual(module.HOLDS_CALL, 0xC0607808)
         self.assertEqual(module.REGIONS_CALL, 0xC0287810)
+        self.assertEqual(module.HELD_CALL, 0xC028780C)
 
     def test_runs_become_pages(self):
         self.assertEqual(module.pages([(3, 2), (9, 1)]), {3, 4, 9})

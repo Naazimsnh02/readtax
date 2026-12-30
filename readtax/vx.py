@@ -65,6 +65,10 @@ def remove(machine):
         print(f"warning: {machine} was not removed: {error}", file=sys.stderr)
 
 
+def held():
+    return json.loads(run("sudo", sys.executable, "-m", "readtax.module", "held"))
+
+
 def owned(machine):
     """What the host module says this machine holds of its own."""
     return json.loads(run("sudo", sys.executable, "-m", "readtax.module", machine))
