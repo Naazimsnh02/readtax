@@ -1,0 +1,299 @@
+{
+ "about": {
+  "seed": 1,
+  "python": "Python 3.13.18 (main, Dec 16 2026, 02:48:15) [GCC 15.2.0]",
+  "objects": 1000000,
+  "virtax": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+  "kernel": "7.0.0-1021-aws"
+ },
+ "rows": [
+  {
+   "data": "objects after gc.freeze()",
+   "foretold": 13786,
+   "observed": 13786,
+   "correct": 13786,
+   "missed": 0,
+   "not foretold": 0,
+   "owned before": 2,
+   "net MiB": 55.51171875,
+   "idle MiB": 0.14453125,
+   "first pass ms": 131.00321,
+   "second pass ms": 12.811504,
+   "seconds": 0.151029905,
+   "size": 1073741824,
+   "acquired": 14211,
+   "released": 0,
+   "net": 14211,
+   "own before": 1947,
+   "own after": 16158,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": {
+    "acquired": 37,
+    "released": 0,
+    "net": 37,
+    "own before": 1895,
+    "own after": 1932,
+    "put away": 0,
+    "zero entries": 0
+   },
+   "owners": [
+    {
+     "pages": 14066,
+     "kind": "process",
+     "pid": 6,
+     "program": "python3",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 41,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 33,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 30,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 24,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 12,
+     "kind": "process",
+     "pid": 6,
+     "program": "python3",
+     "what": "/usr/local/lib/libpython3.13.so.1.0"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 6,
+     "program": "python3",
+     "what": "[heap]"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 6,
+     "program": "python3",
+     "what": "/lib/ld-musl-x86_64.so.1"
+    },
+    {
+     "pages": 1,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "tmpfs and shared memory"
+    }
+   ]
+  },
+  {
+   "data": "array",
+   "foretold": 0,
+   "observed": 7,
+   "correct": 0,
+   "missed": 0,
+   "not foretold": 7,
+   "owned before": 3,
+   "net MiB": 1.5546875,
+   "idle MiB": 0.1484375,
+   "first pass ms": 8.291998,
+   "second pass ms": 6.342573,
+   "seconds": 0.021372834,
+   "size": 1073741824,
+   "acquired": 398,
+   "released": 0,
+   "net": 398,
+   "own before": 2006,
+   "own after": 2404,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": {
+    "acquired": 38,
+    "released": 0,
+    "net": 38,
+    "own before": 1982,
+    "own after": 2020,
+    "put away": 0,
+    "zero entries": 0
+   },
+   "owners": [
+    {
+     "pages": 286,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 34,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 30,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 21,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 11,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "/usr/local/lib/libpython3.13.so.1.0"
+    },
+    {
+     "pages": 11,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "[heap]"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "/lib/ld-musl-x86_64.so.1"
+    },
+    {
+     "pages": 1,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "tmpfs and shared memory"
+    }
+   ]
+  },
+  {
+   "data": "objects",
+   "foretold": 13781,
+   "observed": 13781,
+   "correct": 13781,
+   "missed": 0,
+   "not foretold": 0,
+   "owned before": 3,
+   "net MiB": 55.48828125,
+   "idle MiB": 0.12890625,
+   "first pass ms": 127.00397,
+   "second pass ms": 12.682401,
+   "seconds": 0.146883812,
+   "size": 1073741824,
+   "acquired": 14205,
+   "released": 0,
+   "net": 14205,
+   "own before": 1979,
+   "own after": 16184,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": {
+    "acquired": 33,
+    "released": 0,
+    "net": 33,
+    "own before": 2055,
+    "own after": 2088,
+    "put away": 0,
+    "zero entries": 0
+   },
+   "owners": [
+    {
+     "pages": 14063,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 43,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 32,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 30,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 20,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 12,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "/usr/local/lib/libpython3.13.so.1.0"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "[heap]"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "python3",
+     "what": "/lib/ld-musl-x86_64.so.1"
+    },
+    {
+     "pages": 1,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "tmpfs and shared memory"
+    }
+   ]
+  }
+ ]
+}

@@ -34,15 +34,15 @@ This is real output, from [`scripts/quickstart.sh`](scripts/quickstart.sh):
 ```
 20000 touches will make 8506 ± 83 of them private: 33.2 MiB a fork.
 ...
-In 2.48 s the command made this fork's own memory grow by 42.9 MiB (+10981 pages, -0).
-A fork left alone for as long grew by 0.2 MiB.
+In 3.09 s the command made this fork's own memory grow by 43.2 MiB (+11070 pages, -0).
+A fork left alone for as long grew by 0.1 MiB.
 ...
 What the new pages are used for now:
 
-    33.83 MiB     8661  redis-server (1)  [anonymous]
+    33.96 MiB     8693  redis-server (1)  [anonymous]
      6.48 MiB     1659  file cache
      ...
-Forecast: 8506 header pages, between 8423 and 8590. Observed: 8472. It holds.
+Forecast: 8506 header pages, between 8423 and 8590. Observed: 8502. It holds.
 
 Budget: 20.0 MiB a fork. OVER BUDGET.
 ```
@@ -59,7 +59,7 @@ or set `READTAX_WORKER=user@worker` to have it do that over SSH.
 
 ```sh
 git clone https://github.com/Naazimsnh02/readtax && cd readtax
-bash scripts/quickstart.sh     # about 3 minutes: makes a Redis with a million keys, then all three commands
+bash scripts/quickstart.sh     # about 4 minutes: makes a Redis with a million keys, then all three commands
 ```
 
 No worker? [`scripts/install-virtax.sh`](scripts/install-virtax.sh) makes a throwaway Ubuntu machine with KVM
@@ -89,7 +89,7 @@ give `--network` or `--sends`. `explain` puts its helper in the machine you name
 
 ## Results
 
-Every number here is computed from [`results/`](results) by `python3 experiments/summary.py results`.
+Every number below is computed from [`results/`](results) by `python3 experiments/summary.py results`.
 virtax 0.1.27, Redis 7.2, Python 3.13.
 
 ### Is the page accounting right?
@@ -167,7 +167,22 @@ references, and here those reach every page.
 
 ### Is it slower too?
 
-The timed runs are under way.
+Yes, the first time a page is reached. 10,000 uniform reads, 20 pairs of forks in random order, one fork at a time on
+an AWS `m5zn.metal`, by the guest's clock. Median (range):
+
+| Reads | First pass | Same reads again |
+| --- | --- | --- |
+| stamped | 108 ms (104 to 113) | 26 ms (25 to 30) |
+| NO-TOUCH | 61 ms (59 to 68) | 26 ms (25 to 32) |
+
+The stamps add 47 ms (95% interval 46 to 50) while they make some 6,250 pages private, about 7.6 µs a page, and nothing once
+they have. The rest of the first pass is paid either way; we take it to be the fork reaching memory for the first time. The
+client sends its requests all at once. Spread over the reads it is 5 µs each, which a client that waits for every reply may
+not notice.
+
+CPython on the same server: the first pass over a million objects takes 127 ms, the second 13 ms, and
+`gc.freeze()` does not help (131 ms). Over the `array` they take 8 and 6 ms. 3 runs. On a virtual server, such as GitHub's
+runners, private pages cost far more: there the first pass took 1.2 to 1.5 s.
 
 ## Limits
 

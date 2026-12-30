@@ -32,6 +32,7 @@ jobs:
       - name: Nothing is left of any run
         run: |
           for kind in machine disk network; do vx $kind list --json > $kind.txt; done
+          grep -q shop machine.txt   # the lists do list
           ! grep -h -o 'readtax-[a-z0-9-]*' machine.txt disk.txt network.txt
       - if: always()
         uses: actions/upload-artifact@v4

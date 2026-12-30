@@ -53,11 +53,15 @@ def main(folder):
           [(*key, len(rows), *(spread([row[name] for row in rows])
                                for name in ("own MiB a fork", "grown by the command", "worker MiB a fork")))
            for key, rows in grouped(found, "fleet", "value size", "fleet")])
-    table("CPython", ["data", "runs", "correct", "missed", "not foretold", "net MiB", "first pass ms", "second pass ms"],
-          [(*key, *exact(rows), *(spread([row[name] for row in rows]) for name in ("net MiB", "first pass ms", "second pass ms")))
-           for key, rows in grouped(found, "python", "data")])
+    for title, kind in (("CPython", "python"), ("CPython on a server of its own", "metalpython")):
+        table(title, ["data", "runs", "correct", "missed", "not foretold", "net MiB", "first pass ms", "second pass ms"],
+              [(*key, *exact(rows), *(spread([row[name] for row in rows]) for name in ("net MiB", "first pass ms", "second pass ms")))
+               for key, rows in grouped(found, kind, "data")])
     table("NO-TOUCH reads of 200-byte values", ["how", "runs", "net MiB"],
           [(*key, len(rows), spread([row["net MiB"] for row in rows])) for key, rows in grouped(found, "replies", "NO-TOUCH reads")])
+    for about in {id(about): about for about, _ in found["latency"]}.values():
+        print(f"\nStamped reads' first pass took {about['median extra ms']:.1f} ms more than unstamped ones', median of"
+              f" {len(about['extra ms of each pair'])} pairs, 95% interval {about['95% interval ms']}")
     for name in ("first ms", "second ms"):
         table(f"Redis latency, {name}", ["how", "runs", "ms"],
               [(*key, len(rows), spread([row[name] for row in rows])) for key, rows in grouped(found, "latency", "how")])

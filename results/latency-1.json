@@ -1,0 +1,359 @@
+{
+ "about": {
+  "reads": 10000,
+  "median extra ms": 47.203,
+  "95% interval ms": [
+   45.795,
+   49.567
+  ],
+  "extra ms of each pair": [
+   52.198,
+   46.674,
+   49.077,
+   44.8,
+   46.141,
+   50.057,
+   45.45,
+   43.788,
+   51.11,
+   36.912,
+   38.479,
+   47.556,
+   53.287,
+   46.175,
+   43.647,
+   53.799,
+   46.983,
+   47.423,
+   54.411,
+   49.074
+  ],
+  "keys": 1000000,
+  "value size": 20,
+  "used_memory": 97416592,
+  "virtax": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+  "kernel": "7.0.0-1021-aws"
+ },
+ "rows": [
+  {
+   "pair": 0,
+   "how": "touch",
+   "first ms": 112.997447,
+   "second ms": 25.839254,
+   "pages in the first": 6646,
+   "pages in the second": 14
+  },
+  {
+   "pair": 0,
+   "how": "NO-TOUCH",
+   "first ms": 60.409007,
+   "second ms": 25.448954,
+   "pages in the first": 431,
+   "pages in the second": 13
+  },
+  {
+   "pair": 1,
+   "how": "NO-TOUCH",
+   "first ms": 60.44344,
+   "second ms": 25.824087,
+   "pages in the first": 436,
+   "pages in the second": 16
+  },
+  {
+   "pair": 1,
+   "how": "touch",
+   "first ms": 106.322249,
+   "second ms": 25.028555,
+   "pages in the first": 6686,
+   "pages in the second": 21
+  },
+  {
+   "pair": 2,
+   "how": "NO-TOUCH",
+   "first ms": 62.053665,
+   "second ms": 26.686584999999997,
+   "pages in the first": 435,
+   "pages in the second": 36
+  },
+  {
+   "pair": 2,
+   "how": "touch",
+   "first ms": 113.217646,
+   "second ms": 28.773855,
+   "pages in the first": 6685,
+   "pages in the second": 31
+  },
+  {
+   "pair": 3,
+   "how": "NO-TOUCH",
+   "first ms": 63.372308000000004,
+   "second ms": 25.931058,
+   "pages in the first": 457,
+   "pages in the second": 22
+  },
+  {
+   "pair": 3,
+   "how": "touch",
+   "first ms": 107.151557,
+   "second ms": 24.910104999999998,
+   "pages in the first": 6727,
+   "pages in the second": 25
+  },
+  {
+   "pair": 4,
+   "how": "touch",
+   "first ms": 106.79455899999999,
+   "second ms": 25.703967000000002,
+   "pages in the first": 6768,
+   "pages in the second": 28
+  },
+  {
+   "pair": 4,
+   "how": "NO-TOUCH",
+   "first ms": 59.775792,
+   "second ms": 24.825785999999997,
+   "pages in the first": 459,
+   "pages in the second": 51
+  },
+  {
+   "pair": 5,
+   "how": "NO-TOUCH",
+   "first ms": 63.31431,
+   "second ms": 28.506222,
+   "pages in the first": 432,
+   "pages in the second": 15
+  },
+  {
+   "pair": 5,
+   "how": "touch",
+   "first ms": 110.397967,
+   "second ms": 25.532993,
+   "pages in the first": 6659,
+   "pages in the second": 13
+  },
+  {
+   "pair": 6,
+   "how": "NO-TOUCH",
+   "first ms": 60.835674,
+   "second ms": 26.527871,
+   "pages in the first": 458,
+   "pages in the second": 36
+  },
+  {
+   "pair": 6,
+   "how": "touch",
+   "first ms": 105.335301,
+   "second ms": 25.577463,
+   "pages in the first": 6669,
+   "pages in the second": 15
+  },
+  {
+   "pair": 7,
+   "how": "touch",
+   "first ms": 105.026258,
+   "second ms": 26.526239,
+   "pages in the first": 6717,
+   "pages in the second": 14
+  },
+  {
+   "pair": 7,
+   "how": "NO-TOUCH",
+   "first ms": 60.383671,
+   "second ms": 25.671415,
+   "pages in the first": 433,
+   "pages in the second": 16
+  },
+  {
+   "pair": 8,
+   "how": "NO-TOUCH",
+   "first ms": 63.697050000000004,
+   "second ms": 30.546450999999998,
+   "pages in the first": 432,
+   "pages in the second": 20
+  },
+  {
+   "pair": 8,
+   "how": "touch",
+   "first ms": 112.690872,
+   "second ms": 28.430421000000003,
+   "pages in the first": 6698,
+   "pages in the second": 28
+  },
+  {
+   "pair": 9,
+   "how": "touch",
+   "first ms": 107.166134,
+   "second ms": 29.047975,
+   "pages in the first": 6726,
+   "pages in the second": 25
+  },
+  {
+   "pair": 9,
+   "how": "NO-TOUCH",
+   "first ms": 67.65260500000001,
+   "second ms": 26.446723,
+   "pages in the first": 442,
+   "pages in the second": 14
+  },
+  {
+   "pair": 10,
+   "how": "touch",
+   "first ms": 108.996419,
+   "second ms": 29.303554,
+   "pages in the first": 6725,
+   "pages in the second": 21
+  },
+  {
+   "pair": 10,
+   "how": "NO-TOUCH",
+   "first ms": 67.164044,
+   "second ms": 25.950056999999997,
+   "pages in the first": 434,
+   "pages in the second": 22
+  },
+  {
+   "pair": 11,
+   "how": "touch",
+   "first ms": 106.92723699999999,
+   "second ms": 25.891365999999998,
+   "pages in the first": 6689,
+   "pages in the second": 15
+  },
+  {
+   "pair": 11,
+   "how": "NO-TOUCH",
+   "first ms": 59.392863,
+   "second ms": 25.912611,
+   "pages in the first": 434,
+   "pages in the second": 16
+  },
+  {
+   "pair": 12,
+   "how": "NO-TOUCH",
+   "first ms": 63.744968,
+   "second ms": 31.325159,
+   "pages in the first": 462,
+   "pages in the second": 22
+  },
+  {
+   "pair": 12,
+   "how": "touch",
+   "first ms": 111.292537,
+   "second ms": 25.585824,
+   "pages in the first": 6690,
+   "pages in the second": 24
+  },
+  {
+   "pair": 13,
+   "how": "NO-TOUCH",
+   "first ms": 59.892824999999995,
+   "second ms": 26.188418000000002,
+   "pages in the first": 454,
+   "pages in the second": 19
+  },
+  {
+   "pair": 13,
+   "how": "touch",
+   "first ms": 105.44155400000001,
+   "second ms": 25.562565999999997,
+   "pages in the first": 6679,
+   "pages in the second": 35
+  },
+  {
+   "pair": 14,
+   "how": "touch",
+   "first ms": 103.483047,
+   "second ms": 26.397931999999997,
+   "pages in the first": 6663,
+   "pages in the second": 19
+  },
+  {
+   "pair": 14,
+   "how": "NO-TOUCH",
+   "first ms": 59.445655,
+   "second ms": 26.007465,
+   "pages in the first": 437,
+   "pages in the second": 19
+  },
+  {
+   "pair": 15,
+   "how": "NO-TOUCH",
+   "first ms": 63.155195,
+   "second ms": 31.407175000000002,
+   "pages in the first": 445,
+   "pages in the second": 50
+  },
+  {
+   "pair": 15,
+   "how": "touch",
+   "first ms": 111.20080899999999,
+   "second ms": 25.654018,
+   "pages in the first": 6684,
+   "pages in the second": 23
+  },
+  {
+   "pair": 16,
+   "how": "NO-TOUCH",
+   "first ms": 61.331485,
+   "second ms": 25.904366000000003,
+   "pages in the first": 471,
+   "pages in the second": 33
+  },
+  {
+   "pair": 16,
+   "how": "touch",
+   "first ms": 112.26391500000001,
+   "second ms": 29.853995,
+   "pages in the first": 6689,
+   "pages in the second": 32
+  },
+  {
+   "pair": 17,
+   "how": "touch",
+   "first ms": 106.66593300000001,
+   "second ms": 26.387508,
+   "pages in the first": 6694,
+   "pages in the second": 25
+  },
+  {
+   "pair": 17,
+   "how": "NO-TOUCH",
+   "first ms": 59.139056000000004,
+   "second ms": 26.284118,
+   "pages in the first": 446,
+   "pages in the second": 28
+  },
+  {
+   "pair": 18,
+   "how": "NO-TOUCH",
+   "first ms": 62.276281000000004,
+   "second ms": 31.537785,
+   "pages in the first": 433,
+   "pages in the second": 24
+  },
+  {
+   "pair": 18,
+   "how": "touch",
+   "first ms": 110.242005,
+   "second ms": 25.092044,
+   "pages in the first": 6660,
+   "pages in the second": 20
+  },
+  {
+   "pair": 19,
+   "how": "NO-TOUCH",
+   "first ms": 61.160632,
+   "second ms": 25.370302000000002,
+   "pages in the first": 439,
+   "pages in the second": 16
+  },
+  {
+   "pair": 19,
+   "how": "touch",
+   "first ms": 112.750535,
+   "second ms": 27.886419999999998,
+   "pages in the first": 6689,
+   "pages in the second": 16
+  }
+ ]
+}
