@@ -37,7 +37,8 @@ def curve(point, network, headers, digest, seed):
         moved = vx.ask(machine, op="redis_map", keys=KEYS, only_digest=True)["digest"] != digest
         new = len(after - before)
         row = {"reads": reads, "NO-TOUCH": no_touch, **lab.score(before, after, scope, predicted),
-               "new MiB": round(new * 4096 / MIB, 2), "map moved": moved, "answer": answer}
+               "new MiB": round(new * 4096 / MIB, 2), "map moved": moved, "answer": answer,
+               "other new pages": vx.ask(machine, op="kinds", pages=sorted(after - before - scope))}
         print(json.dumps(row), flush=True)
         vx.remove(machine)
         return row

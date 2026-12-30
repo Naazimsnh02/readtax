@@ -22,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         run:
+          - idle.py
           - probe.py 1
           - probe.py 2
           - probe.py 3

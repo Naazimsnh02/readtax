@@ -19,6 +19,8 @@ PAGE = 4096
 SOCKET = "/run/readtax.sock"
 PRESENT = 1 << 63
 FRAME = (1 << 55) - 1
+# Bits of /proc/kpageflags, the most telling first (Documentation/admin-guide/mm/pagemap.rst).
+KINDS = [("free", 10), ("page table", 26), ("slab", 7), ("program memory", 12), ("file cache", 5)]
 
 
 def frames(pid, addresses):
@@ -89,7 +91,7 @@ class Agent:
         while b"rehashing target" in redis.many([("DEBUG", "HTSTATS", "0")])[0]:
             time.sleep(1)
         memory = redis.many([("INFO", "memory")])[0].decode()
-        return {"keys": int(redis.many([("DBSIZE",)])[0]),
+        return {"stored": int(redis.many([("DBSIZE",)])[0]),
                 "used_memory": int(memory.split("used_memory:")[1].split()[0])}
 
     def redis_map(self, keys, only_digest=False):
@@ -119,6 +121,16 @@ class Agent:
             part = [("GET", f"key:{chance.randrange(keys):07}") for _ in range(min(100, reads - at))]
             found += sum(answer is not None for answer in redis.many(part))
         return {"asked": reads, "found": found}
+
+    def kinds(self, pages):
+        """What the guest kernel uses each of these pages for now."""
+        counts = {}
+        with open("/proc/kpageflags", "rb", buffering=0) as file:
+            for page in pages:
+                flags, = struct.unpack("<Q", os.pread(file.fileno(), 8, page * 8))
+                kind = next((name for name, bit in KINDS if flags >> bit & 1), "other kernel")
+                counts[kind] = counts.get(kind, 0) + 1
+        return counts
 
     def ping(self):
         return {"redis": Redis().many([("INFO", "server")])[0].decode().split("redis_version:")[1].split()[0]}
