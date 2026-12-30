@@ -33,10 +33,11 @@ class HeldAgainst(unittest.TestCase):
         self.assertEqual((told["correct"], told["missed"], told["unexpected"], told["owned before"],
                           told["outside the headers"], told["holds"]), (1, 0, 0, 1, 1, True))
 
-    def test_a_page_too_many_or_too_few_fails_an_exact_forecast(self):
-        foretold = Forecast("p", 1, {1: 0.5, 2: 0.5}, 3, {1})
-        self.assertFalse(foretold.held_against(set(), {1, 2})["holds"])
-        self.assertFalse(foretold.held_against(set(), set())["holds"])
+    def test_an_exact_forecast_may_miss_no_page_and_be_surprised_by_three(self):
+        foretold = Forecast("p", 1, {page: 0.1 for page in range(10)}, 3, {1})
+        self.assertFalse(foretold.held_against(set(), {2})["holds"])
+        self.assertTrue(foretold.held_against(set(), {1, 2, 3, 4})["holds"])
+        self.assertFalse(foretold.held_against(set(), {1, 2, 3, 4, 5})["holds"])
 
     def test_a_count_out_of_range_fails_a_blind_one(self):
         foretold = Forecast("p", 1, {page: 1 / 1000 for page in range(1000)}, 1000)

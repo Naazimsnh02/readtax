@@ -1,7 +1,9 @@
 """Machines, points and disks, by way of the vx command line; the host module, by way of sudo or SSH."""
+import contextlib
 import json
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import tempfile
@@ -10,14 +12,46 @@ import time
 HERE = pathlib.Path(__file__).parent
 HELPER = pathlib.Path(os.environ.get("READTAX_GUEST", HERE.parent / "build" / "readtax-guest"))
 INSIDE = "/tmp/readtax-guest"
+left = []   # what could not be removed
 
 
 class Failed(RuntimeError):
     pass
 
 
+_removing = 0
+
+
+def _stop(number, _):
+    if _removing:
+        print("readtax: removing the forks first", file=sys.stderr)
+    else:
+        raise SystemExit(128 + number)
+
+
+def tidy_when_stopped():
+    """Ctrl-C, a cancelled job and a lost terminal end readtax by way of its clean-up."""
+    for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), _stop)
+
+
+@contextlib.contextmanager
+def unbroken():
+    global _removing
+    _removing += 1
+    try:
+        yield
+    finally:
+        _removing -= 1
+
+
 def run(*words, input=None, timeout=600):
-    done = subprocess.run(words, input=input, capture_output=True, text=True, timeout=timeout)
+    # A session of its own: Ctrl-C must not end a command that is just making something.
+    try:
+        done = subprocess.run(words, input=input, capture_output=True, text=True, timeout=timeout, start_new_session=True)
+    except subprocess.TimeoutExpired:
+        raise Failed(f"`{' '.join(words)[:160]}` did not end within {timeout} s") from None
     if done.returncode:
         said = (done.stderr.strip() or done.stdout.strip())[-1500:]
         raise Failed(f"`{' '.join(words)[:160]}` ended with {done.returncode}: {said}")
@@ -75,12 +109,13 @@ def capture(machine, name):
 class Fork:
     """A machine made from a point for as long as the `with` lasts, then removed with its disks.
 
-    It is a copy of a machine that may do real work, so nothing it sends gets out unless asked.
+    It is a copy of a machine that may do real work. Unless told otherwise it is therefore alone on
+    a network made for it, with no way out: no egress rule keeps machines of one network apart.
     """
 
     def __init__(self, point, name="fork", network=None, sends=False):
         self.point, self.name, self.network, self.sends = point, f"readtax-{name}-{os.getpid()}", network, sends
-        self.id, self.disks = None, []
+        self.id, self.disks, self.alone = None, [], None
 
     def __enter__(self):
         try:
@@ -97,7 +132,9 @@ class Fork:
             for device in told["shape"]["devices"]:
                 if device["kind"] == "net":
                     net = {**device, **device.get("net", {})}
-                    words += ["--net", f"{net['name']}={self.network or net['network']}"]
+                    if not (self.network or self.sends or self.alone):
+                        self.alone = made("network", "create", "--name", self.name)
+                    words += ["--net", f"{net['name']}={self.network or self.alone or net['network']}"]
                     words += [] if self.sends else ["--egress", f"{net['name']}=none"]
             self.id = made("machine", "create", boot, "--point", self.point, "--name", self.name, *words)
             vx("machine", "wait", self.id, "running")
@@ -111,21 +148,26 @@ class Fork:
         self.remove()
 
     def remove(self):
-        left = []
-        if self.id:
+        """Removes whatever was made. What cannot be is named, and makes readtax end with an error."""
+        def gone(kind, name, *words, seconds=20):
             try:
-                vx("machine", "stop", self.id, "--force", "--wait")
-                soon("machine", "remove", self.id, "--disks", "all")
-                return
+                soon(kind, *words, seconds=seconds)
+                return True
             except Failed as error:
-                left.append(f"machine {self.id} ({error})")
-        for disk in self.disks:
-            try:
-                soon("disk", "remove", disk, seconds=10)
-            except Failed as error:
-                left.append(f"disk {disk} ({error})")
-        if left:
-            print("readtax: not removed: " + "; ".join(left), file=sys.stderr)
+                left.append(name)
+                print(f"readtax: {kind} {name} was not removed: {error}", file=sys.stderr)
+                return False
+
+        machine, disks, alone = self.id, self.disks, self.alone
+        self.id, self.disks, self.alone = None, [], None
+        if machine:
+            if gone("machine", machine, "stop", machine, "--force", "--wait") and \
+                    gone("machine", machine, "remove", machine, "--disks", "all", seconds=60):
+                disks = []
+        for disk in disks:
+            gone("disk", disk, "remove", disk)
+        if alone:
+            gone("network", alone, "remove", alone)
 
 
 def module(*words):

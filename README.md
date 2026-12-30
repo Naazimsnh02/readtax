@@ -79,13 +79,13 @@ into one. It changes SSH and firewall settings, so do not run it on a machine yo
    an offset. [`layout.py`](readtax/layout.py) allows for it.
 4. **What would reads cost?** With `p` the chance that one read lands on a page, `n` reads make
    `Σ 1 − (1 − p)ⁿ` pages private. [`forecast.py`](readtax/forecast.py) gives that with a 3σ range.
-5. **What is only noise?** A fork takes 6 to 7.5 MiB by itself when it starts, more after a larger point. The command is handed over
-   first and waits 25 s, until that is done. `readtax run` also leaves a second fork
-   idle beside it.
+5. **What is only noise?** A fork takes 6 to 7.5 MiB by itself when it starts, more after a larger point. The command is handed
+   over first and waits 25 s, until that is done. `readtax run` also leaves a second fork idle beside it.
 
-`forecast` and `run` work in throwaway forks and remove them, also when they fail; if a removal itself fails, they
-say so. `explain` puts its helper in the machine you name, in `/tmp`. Forks have no way out to the network unless you
-pass `--sends`, as they may be copies of a server that has one.
+`forecast` and `run` work in throwaway forks and remove them, also after an error, Ctrl-C or a cancelled job. If one cannot
+be removed they name it and end with an error; after `kill -9` look for machines, disks and networks named `readtax-`.
+A fork may be a copy of a server that does real work, so each is alone on an empty network, with no way out, unless you
+give `--network` or `--sends`. `explain` puts its helper in the machine you name, in `/tmp`, and takes it out again.
 
 ## Results
 

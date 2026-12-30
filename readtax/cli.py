@@ -35,9 +35,11 @@ def table(found, most):
 
 def explain(options):
     told = look(options.machine)
-    vx.put_helper(options.machine)
-    found = owners(options.machine, told["pages"], told["size"])
-    vx.execute(options.machine, "rm", "-f", vx.INSIDE)
+    try:
+        vx.put_helper(options.machine)
+        found = owners(options.machine, told["pages"], told["size"])
+    finally:
+        vx.execute(options.machine, "rm", "-f", vx.INSIDE)
     answer = {"machine": options.machine, "size": told["size"], "held": told["held"], "put away": told["away"],
               "zero entries": told["zero"], "owners": found}
     print(f"{options.machine} has {mib(told['held'] + told['away']):.1f} MiB of its own, of {mib(told['size'] // 4096):.0f} MiB"
@@ -55,7 +57,10 @@ def forecast(options):
             names = {key: at for at, key in enumerate(keys)}
         else:
             lines = [line.split() for line in pathlib.Path(options.addresses).read_text().splitlines() if line.strip()]
-            pid = vx.execute(machine, "pidof", options.process).split()[-1]
+            pids = [options.process] if options.process.isdigit() else vx.execute(machine, "pidof", options.process).split()
+            if len(pids) != 1:
+                raise vx.Failed(f"{options.process} runs as {', '.join(pids)}: give the pid the addresses are of")
+            pid = pids[0]
             found = frames(machine, pid, [int(line[0], 16) for line in lines])
             weights = [float(line[1]) if len(line) > 1 else 1.0 for line in lines]
             names = {}
@@ -104,7 +109,7 @@ def run(options):
         print(f"\nForecast: {held['forecast']:.0f} header pages, between {held['low']} and {held['high']}. "
               f"Observed: {held['observed']}. {'It holds.' if held['holds'] else 'IT DOES NOT HOLD.'}")
         if "missed" in held:
-            print(f"Page by page: {held['correct']} right, {held['missed']} missed, {held['unexpected']} not foretold.")
+            print(f"Page by page: {held['correct']} right, {held['missed']} missed, {held['unexpected']} not predicted.")
         code = 0 if held["holds"] else WRONG
     if options.budget is not None:
         told["budget"] = options.budget
@@ -136,28 +141,35 @@ def main(words=None):
     one.add_argument("--put", action="append", default=[], metavar="PATH=FILE", help="a file the command needs")
     one.add_argument("--timeout", type=float, default=600, metavar="SECONDS")
     one.add_argument("--settle", type=int, default=SETTLE, metavar="SECONDS", help="how long a new fork is left alone first")
-    one.add_argument("--sends", action="store_true", help="let the forks send to the network; they may not unless given")
-    one.add_argument("--network", help="put the forks on this network, not the point's")
-    one.add_argument("command", nargs="+", metavar="-- COMMAND")
+    one.add_argument("--sends", action="store_true", help="put the forks on the point's own network and let them send; else each is alone on one")
+    one.add_argument("--network", help="put the forks on this network, with no way out to the internet")
+    one.usage = "readtax run [options] POINT -- COMMAND ..."
 
     one = command("forecast", forecast, "predict how many pages a number of reads will make private")
     one.add_argument("point")
     which = one.add_mutually_exclusive_group(required=True)
     which.add_argument("--redis", action="store_true", help="the headers of a Redis's values")
     which.add_argument("--addresses", metavar="FILE", help="hex addresses of objects' headers, a weight after each if wanted")
-    one.add_argument("--process", help="with --addresses: the program they are in")
+    one.add_argument("--process", help="with --addresses: the program they are in, by name or pid")
     one.add_argument("--touches", type=int, metavar="N", help="how many reads")
     one.add_argument("--weights", metavar="FILE", help="with --redis: a key and how often it is read, one to a line")
     one.add_argument("--trace", metavar="FILE", help="with --redis: the very keys read, in place of --touches")
     one.add_argument("--network")
     one.add_argument("--out", default="forecast.json", metavar="FILE")
 
-    options = parser.parse_args(words)
+    # Cut here and not by argparse, which before Python 3.12 drops a second `--`, one of the command's own.
+    words = list(sys.argv[1:] if words is None else words)
+    cut = words.index("--") if "--" in words else len(words)
+    options = parser.parse_args(words[:cut])
+    options.command = words[cut + 1:]
+    if (options.action == "run") != bool(options.command):
+        parser.error("run needs a command after --, and nothing else takes one")
     if options.action == "forecast":
         if options.addresses and not options.process:
             parser.error("--addresses needs --process")
         if options.addresses and (options.weights or options.trace):
             parser.error("--weights and --trace go with --redis")
+    vx.tidy_when_stopped()
     try:
         answer, code = options.does(options)
     except (vx.Failed, ValueError, OSError) as error:
@@ -165,4 +177,4 @@ def main(words=None):
         return 1
     if options.json:
         pathlib.Path(options.json).write_text(json.dumps(answer, indent=1) + "\n")
-    return code
+    return code or bool(vx.left)

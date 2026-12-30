@@ -7,6 +7,7 @@ so a look taken at the wrong time is an error and never a number.
 """
 import contextlib
 import subprocess
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -63,13 +64,15 @@ class Waiting:
 
     def __init__(self, machine, command, settle=SETTLE):
         self.machine, self.settle = machine, settle
-        self.handed = time.monotonic()
+        self.handed, self.dropped = time.monotonic(), threading.Event()
         self.process = subprocess.Popen(
             ["vx", "machine", "exec", machine, "--", vx.INSIDE, "hold", str(settle), *command],
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            start_new_session=True)
 
     def first_look(self):
-        time.sleep(max(0, self.handed + self.settle - MARGIN - time.monotonic()))
+        if self.dropped.wait(max(0, self.handed + self.settle - MARGIN - time.monotonic())):
+            raise vx.Failed("given up")
         first = look(self.machine)
         if time.monotonic() > self.handed + self.settle - 0.5:
             raise vx.Failed("the first look ended too close to the command's start: is the worker overloaded?")
@@ -89,6 +92,7 @@ class Waiting:
         return int(status), int(nanoseconds) / 1e9
 
     def drop(self):
+        self.dropped.set()
         self.process.kill()
         self.process.communicate()
 
@@ -103,8 +107,12 @@ def measure(machine, command, timeout=600, settle=SETTLE, idle=None):
     try:
         with ThreadPoolExecutor(2) as pool:
             beside = pool.submit(twin.first_look) if twin else None
-            first = waiting.first_look()
-            idle_first = beside.result() if twin else None
+            try:
+                first = waiting.first_look()
+                idle_first = beside.result() if twin else None
+            except BaseException:
+                twin.drop() if twin else None   # or leaving the pool would wait for its look
+                raise
         status, seconds = waiting.ended(timeout)
         last = look(machine)
         idle_last = look(idle) if twin else None
@@ -124,13 +132,16 @@ def forks(point, *names, network=None, sends=False):
     """Several forks of a point at once, each with the helper in it."""
     made = [vx.Fork(point, name, network, sends) for name in names]
     with ThreadPoolExecutor(4) as pool:
-        started = [pool.submit(one.__enter__) for one in made]
+        started = []
         try:
+            for one in made:
+                started.append(pool.submit(one.__enter__))
             for each in started:
                 each.result()
             list(pool.map(lambda one: vx.put_helper(one.id), made))
             yield [one.id for one in made]
         finally:
-            for each in started:
-                each.exception()
-            list(pool.map(lambda one: one.id and one.remove(), made))
+            with vx.unbroken():
+                for each in started:
+                    each.exception()
+                list(pool.map(vx.Fork.remove, made))

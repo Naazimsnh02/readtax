@@ -21,7 +21,18 @@ jobs:
       - uses: actions/checkout@v5
       - run: bash scripts/install-virtax.sh
       - run: bash scripts/quickstart.sh
-      - run: test -z "$(vx machine list --json | jq -r '.machines[].name | select(startswith("readtax"))')"
+      - name: Cancel a run while it makes its forks, and another while it measures
+        run: |
+          point=$(jq -r .point forecast.json)
+          for seconds in 2 20; do
+            status=0
+            timeout --signal=TERM $seconds bin/readtax run "$point" -- sleep 60 || status=$?
+            [ $status = 124 ]
+          done
+      - name: Nothing is left of any run
+        run: |
+          for kind in machine disk network; do vx $kind list --json > $kind.txt; done
+          ! grep -h -o 'readtax-[a-z0-9-]*' machine.txt disk.txt network.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: quickstart, path: "*.json" }

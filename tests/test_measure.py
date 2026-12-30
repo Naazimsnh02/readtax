@@ -1,5 +1,8 @@
-import io
 import contextlib
+import io
+import json
+import pathlib
+import tempfile
 import unittest
 from unittest import mock
 
@@ -28,6 +31,15 @@ class Run(unittest.TestCase):
     def test_a_budget_is_a_verdict(self):
         self.assertEqual(self.ends("--budget", "11MiB"), 0)
         self.assertEqual(self.ends("--budget", "9MiB"), cli.OVER)
+
+    def test_a_command_keeps_its_own_dashes(self):
+        with mock.patch.object(cli, "run", lambda options: (options.command, 0)) as _, \
+                tempfile.TemporaryDirectory() as folder:
+            out = f"{folder}/told"
+            self.assertEqual(cli.main(["run", "pnt_a", "--json", out, "--", "npm", "run", "--", "x"]), 0)
+            self.assertEqual(json.loads(pathlib.Path(out).read_text()), ["npm", "run", "--", "x"])
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["run", "pnt_a"])
 
     def test_sizes(self):
         self.assertEqual([cli.size(text) for text in ("4096", "1.5K", "40MiB", "2g")], [4096, 1536, 40 << 20, 2 << 30])
