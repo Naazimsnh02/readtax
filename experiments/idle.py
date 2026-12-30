@@ -1,39 +1,27 @@
-"""What a fork takes while nobody asks anything of it: when, and which pages."""
-import pathlib
-import sys
+"""What a fork takes while nobody asks anything of it, and when it is quiet enough to measure."""
 import time
-from concurrent.futures import ThreadPoolExecutor
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
-from readtax import lab, vx
-from readtax.module import pages
+from common import redis_point, report
+from readtax.measure import forks, look, owners
 
-EVERY, UNTIL = 3, 75
+EVERY, UNTIL = 3, 60
 
 
 def main():
-    network = vx.made("network", "create", "--name", "idle")
-    machine, filled = lab.source(network, 200_000, 20)
-    point = vx.capture(machine, "idle-point")
-
-    def watch(number):
-        fork = vx.fork(point, network, f"idle-{number}")
-        start, rows, seen, fresh = time.monotonic(), [], set(), []
+    point, about = redis_point(200_000, 20)
+    with forks(point, "watched") as (fork,):
+        start, looks = time.monotonic(), []
         while (now := time.monotonic() - start) < UNTIL:
-            own = pages(vx.owned(fork)["runs"])
-            fresh.append((round(now), own - seen))
-            rows.append({"fork": number, "second": round(now), "own": len(own), "new": len(own - seen),
-                         "gone": len(seen - own)})
-            seen |= own
+            looks.append((now, look(fork)))
             time.sleep(EVERY)
-        for row, (_, new) in zip(rows, fresh):
-            row["now used for"] = vx.ask(fork, op="kinds", pages=sorted(new)) if new else {}
-        vx.remove(fork)
-        return rows
-
-    with ThreadPoolExecutor(2) as pool:
-        rows = [row for rows in pool.map(watch, range(2)) for row in rows]
-    lab.report("idle", ["fork", "second", "own", "new", "gone", "now used for"], rows, **filled)
+        rows, seen = [], set()
+        for now, told in looks:
+            new = told["pages"] - seen
+            used = owners(fork, new, told["size"]) if new else []
+            rows.append({"second": round(now), "own": len(told["pages"]), "new": len(new), "gone": len(seen - told["pages"]),
+                         "most of the new": "; ".join(f"{one['pages']} {one['program'] or ''} {one['what']}".replace("  ", " ") for one in used[:4])})
+            seen |= told["pages"]
+    report("idle", ["second", "own", "new", "gone", "most of the new"], rows, **about)
 
 
 if __name__ == "__main__":

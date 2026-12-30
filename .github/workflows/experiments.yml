@@ -1,47 +1,32 @@
 name: experiments
 on:
-  push:
-    paths-ignore: ["**.md"]
   workflow_dispatch:
+    inputs:
+      runs:
+        description: The experiments to run, as a JSON list
+        default: '["control.py 1"]'
 permissions:
   contents: read
-concurrency:
-  group: ${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  unit:
+  run:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s tests -t .
-  virtax:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        run:
-          - idle.py
-          - probe.py 1
-          - probe.py 2
-          - probe.py 3
-          - scale.py curve 20 1
-          - scale.py curve 200 1
-          - scale.py fleet 20 1
-          - scale.py fleet 200 1
+        run: ${{ fromJSON(inputs.runs) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - run: make && make build/arena
       - run: bash scripts/install-virtax.sh
-      - run: python3 experiments/${{ matrix.run }}
-      - run: cat results/*.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.run }}
-          path: results
-      - name: virtax logs
-        if: failure()
+      - run: python3 -u experiments/${{ matrix.run }}
+      - if: always()
+        run: cat results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.run }}", path: results }
+      - if: failure()
         run: |
-          free -h
-          sudo journalctl --no-pager -n 200 -u 'virtax-*' || true
-          sudo dmesg | tail -40
+          free -h; df -h /
+          sudo journalctl --no-pager -n 150 -u 'virtax-*' || true
+          sudo dmesg | tail -30

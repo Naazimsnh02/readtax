@@ -1,0 +1,27 @@
+name: test
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**"]
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: make && sudo make test
+  quickstart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/install-virtax.sh
+      - run: bash scripts/quickstart.sh
+      - run: test -z "$(vx machine list --json | jq -r '.machines[].name | select(startswith("readtax"))')"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: quickstart, path: "*.json" }
