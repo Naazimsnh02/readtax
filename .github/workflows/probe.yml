@@ -1,0 +1,25 @@
+name: probe
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -t .
+      - run: bash scripts/install-virtax.sh
+      - run: python3 experiments/probe.py
+      - run: cat results/probe.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: results
+      - name: virtax logs
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -n 200 -u 'virtax-*' || true
+          sudo dmesg | tail -40
