@@ -28,8 +28,8 @@ Forks start from a *point*, a machine captured while it ran. Redis: median of 6 
 ```
 readtax explain  MACHINE                     what are a running machine's own pages used for?
 readtax forecast POINT --redis --touches N   how many pages will N reads make private?
-readtax run      POINT --budget 20MiB -- CMD what did CMD cost a fork, did the forecast hold,
-                                             and is it within budget? (exit status, for CI)
+readtax run      POINT --budget 20MiB -- CMD what did CMD cost a fork, and is it within budget?
+                                             (exit status, for CI; --forecast FILE also checks a forecast)
 ```
 
 This is real output, from [`scripts/quickstart.sh`](scripts/quickstart.sh):
@@ -95,7 +95,7 @@ The quick start leaves its machine, disk, network and point, whose names begin w
 3. **Where does a guest page lie?** Above 3 GiB a machine's memory has a hole, so a guest page number is not
    an offset. [`layout.py`](readtax/layout.py) allows for it.
 4. **What would reads cost?** With `p` the chance that one read lands on a page, `n` reads make
-   `Σ 1 − (1 − p)ⁿ` pages private. [`forecast.py`](readtax/forecast.py) gives that with a range of three standard deviations,
+   `Σ 1 − (1 − p)ⁿ` pages private on average. [`forecast.py`](readtax/forecast.py) gives that with a range of three standard deviations,
    which allow for pages competing for the same reads.
 5. **What is only noise?** A fork takes 6 to 7.5 MiB by itself when it starts, more if the machine it was captured from
    is larger. The command is sent into the fork at once but starts after 25 s, when most of that is over. `readtax run` also leaves
@@ -107,7 +107,7 @@ The quick start leaves its machine, disk, network and point, whose names begin w
 be removed they name it and end with an error; after `kill -9` look for machines, disks and networks named `readtax-`.
 A fork may be a copy of a server that does real work, so each is alone on an empty network, with no way out. `--network` puts it on a
 network you choose, and only `--sends` lets it out to the internet. `explain` puts its helper in the machine you name, in
-`/tmp` under a name of its own, takes it out again, and touches no other file there.
+`/tmp` under a name of its own, takes it out again, and touches no other file there. If it cannot be taken out, `explain` says so and ends with an error.
 
 ## Results
 
@@ -152,7 +152,7 @@ million keys, 5 runs of each row.
 The forecast is of header pages. *Memory* is everything the fork grew by: with
 larger values and many reads most of it is replies, which are not forecast.
 
-Given the exact reads, the same map names the exact pages: in these 60 runs **no predicted page was missed**. In about half
+Given the exact reads, the same map names the pages they will write: in these 60 runs **no predicted page was missed**. In about half
 of them one or two other header pages were written. For each point they are the same one or two every time, also with
 NO-TOUCH and for keys that do not exist, so they are not stamps. `readtax run` allows for up to three.
 

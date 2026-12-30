@@ -64,6 +64,11 @@ class HeldAgainst(unittest.TestCase):
         self.assertTrue(foretold.held_against(set(), set(range(632)))["holds"])
         self.assertFalse(foretold.held_against(set(), set(range(700)))["holds"])
 
+    def test_rounding_does_not_widen_a_sure_forecast(self):
+        for rates in ({1: 0.03, 2: 0.97}, {page: 1 / 9766 for page in range(9766)}):
+            told = Forecast("p", 1, rates, 1).held_against(set(), {1})
+            self.assertEqual((told["low"], told["high"], told["holds"]), (1, 1, True))
+
     def test_a_forecast_survives_its_file(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "f.json"

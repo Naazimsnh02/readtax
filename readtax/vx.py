@@ -115,9 +115,9 @@ def helper_in(machine):
             try:
                 vx("machine", "fs", "remove", machine, INSIDE)
             except Failed as error:
-                if there:   # else it may never have come to be
-                    left.append(INSIDE)
-                    print(f"readtax: {INSIDE} was not removed from {machine}: {error}", file=sys.stderr)
+                left.append(INSIDE)
+                print(f"readtax: {INSIDE} {'was not removed from' if there else 'may be left, in part, in'} {machine}: {error}",
+                      file=sys.stderr)
 
 
 def capture(machine, name):

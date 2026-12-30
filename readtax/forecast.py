@@ -19,6 +19,7 @@ import pathlib
 
 SIGMAS = 3
 NEVER = 1e-15   # a chance too small to matter
+ROUNDING = 1e-4   # pages: what is lost in adding up must not widen a range by a whole page
 
 EXTRA = 3   # pages: Redis writes to one or two header pages for reasons of its own (experiments/blind.py)
 
@@ -79,7 +80,7 @@ class Forecast:
         seen = acquired & scope
         mean, deviation = self.pages(before)
         told = {"header pages": len(scope), "owned before": len(before & scope), "forecast": round(mean, 1),
-                "low": math.floor(mean - SIGMAS * deviation), "high": math.ceil(mean + SIGMAS * deviation),
+                "low": math.floor(mean - SIGMAS * deviation + ROUNDING), "high": math.ceil(mean + SIGMAS * deviation - ROUNDING),
                 "observed": len(seen), "outside the headers": len(acquired - scope)}
         told["holds"] = told["low"] <= told["observed"] <= told["high"]
         if self.certain is not None:

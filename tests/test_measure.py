@@ -57,8 +57,8 @@ class Guest(unittest.TestCase):
         def fake(*words, **_):
             _, _, verb, _, path = words[:5]
             if verb == "write":
-                files[path] = "half" if fail == "write" else "helper"
-            if verb == fail:
+                files[path] = "half" if fail in ("write", "both") else "helper"
+            if verb == fail or fail == "both":
                 raise vx.Failed("refused")
             if verb == "remove":
                 del files[path]
@@ -78,9 +78,11 @@ class Guest(unittest.TestCase):
                 self.assertEqual((sorted(files), ended), (["/tmp/readtax-guest", "/tmp/readtax-keys"], code))
 
     def test_a_helper_that_stays_is_named(self):
-        _, code, wrong = self.explain("remove")
-        self.assertEqual(code, 1)
-        self.assertIn(vx.INSIDE, wrong)
+        for fail in ("remove", "both"):
+            with self.subTest(fail=fail):
+                _, code, wrong = self.explain(fail)
+                self.assertEqual(code, 1)
+                self.assertIn(vx.INSIDE, wrong)
 
     def test_redis_is_always_asked_for_its_keys(self):
         asked = []
