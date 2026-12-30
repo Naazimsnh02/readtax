@@ -56,6 +56,8 @@ def main(folder):
     table("CPython", ["data", "runs", "correct", "missed", "not foretold", "net MiB", "first pass ms", "second pass ms"],
           [(*key, *exact(rows), *(spread([row[name] for row in rows]) for name in ("net MiB", "first pass ms", "second pass ms")))
            for key, rows in grouped(found, "python", "data")])
+    table("NO-TOUCH reads of 200-byte values", ["how", "runs", "net MiB"],
+          [(*key, len(rows), spread([row["net MiB"] for row in rows])) for key, rows in grouped(found, "replies", "NO-TOUCH reads")])
     for name in ("first ms", "second ms"):
         table(f"Redis latency, {name}", ["how", "runs", "ms"],
               [(*key, len(rows), spread([row[name] for row in rows])) for key, rows in grouped(found, "latency", "how")])

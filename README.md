@@ -1,10 +1,193 @@
 # Read Tax
 
-A memory-sharing profiler for [virtax](https://virtax.dev).
+**Forks share memory until they write. Many programs write when they only read. Read Tax finds
+those writes on [virtax](https://virtax.dev), names what caused them, and foretells their cost.**
 
-Forks of a machine share its memory until they write to it. Some programs write while they
-only read: Redis, for one, stamps an access time on every value it looks up. Read Tax aims to
-predict which pages such reads will cost a fork, and check that against virtax's own records.
+Redis stamps an access time in the header of every value it looks up. CPython writes a reference count
+in every object it uses. In a forked machine each such write makes a 4 KiB page private, so a fork that
+was only *read* can end up with a copy of most of what it was meant to share.
 
-**Status: feasibility test.** `experiments/probe.py` asks whether the prediction can be made
-at all. Nothing here is a result yet.
+![The memory of two forks after the same 10,000 reads](docs/pages.png)
+
+| One fork, one million small values or objects | Private memory it grew by |
+| --- | --- |
+| Redis, 100,000 reads | **40.9 MiB** |
+| Redis, the same reads after `CLIENT NO-TOUCH ON` | **3.6 MiB** |
+| CPython, one pass over a million objects | **55.5 MiB** |
+| CPython, the same after `gc.freeze()`, the usual advice | **55.6 MiB** |
+| CPython, the same numbers in an `array` | **1.6 MiB** |
+
+Redis: median of 6 fleets of 8 forks, 20-byte values. CPython: median of 3 runs. [All results](#results).
+
+## What it does
+
+```
+readtax explain  MACHINE                     what are a running machine's own pages used for?
+readtax forecast POINT --redis --touches N   what will N reads cost each fork?
+readtax run      POINT --budget 20MiB -- CMD what did CMD cost a fork, did the forecast hold,
+                                             and is it within budget? (exit status, for CI)
+```
+
+This is real output, from [`scripts/quickstart.sh`](scripts/quickstart.sh):
+
+```
+20000 touches will make 8506 ± 83 of them private: 33.2 MiB a fork.
+...
+In 2.48 s the command made this fork's own memory grow by 42.9 MiB (+10981 pages, -0).
+A fork left alone for as long grew by 0.2 MiB.
+
+What the new pages are used for now:
+
+    33.83 MiB     8661  redis-server (1)  [anonymous]
+     6.48 MiB     1659  file cache
+     ...
+Forecast: 8506 header pages, between 8423 and 8590. Observed: 8472. It holds.
+
+Budget: 20.0 MiB a fork. OVER BUDGET.
+```
+
+`explain` and `run` work for any program. `forecast` needs to know where the objects are: it finds
+them itself for Redis, and for any other program takes a list of addresses (`--addresses`), as
+[`experiments/cpython.py`](experiments/cpython.py) makes with `id()`.
+
+## How to run it
+
+You need a virtax worker (x86-64), `vx` signed in, and Python 3.10, `jq`, `make` and a C compiler. There
+is nothing to install from PyPI. Run it on the worker, where it reads virtax's host module with `sudo`,
+or set `READTAX_WORKER=user@worker` to have it do that over SSH.
+
+```sh
+git clone https://github.com/Naazimsnh02/readtax && cd readtax
+bash scripts/quickstart.sh     # about 3 minutes: makes a Redis with a million keys, then all three commands
+```
+
+No worker? [`scripts/install-virtax.sh`](scripts/install-virtax.sh) makes a throwaway Ubuntu machine with KVM
+into one. It changes SSH and firewall settings, so do not run it on a machine you care for. That is how
+[CI](.github/workflows/test.yml) runs the quick start on every push, on GitHub's free runners.
+
+`make test` runs the unit tests; those of the guest helper need root.
+
+## How it works
+
+1. **Which pages are private?** virtax's host module lists the pages each fork holds (`HOLDS`, `REGIONS`).
+   [`module.py`](readtax/module.py) reads that list before and after the command, and again if it changed
+   while being read.
+2. **What are they?** A [static helper](guest/helper.c) is put in the fork. It looks up each page in the
+   guest's own page tables and names the process and mapping, or the kernel's use.
+3. **Where does a guest page lie?** Above 3 GiB a machine's memory has a hole, so a guest page number is not
+   an offset. [`layout.py`](readtax/layout.py) allows for it.
+4. **What would reads cost?** With `p` the chance that one read lands on a page, `n` reads make
+   `Σ 1 − (1 − p)ⁿ` pages private. [`forecast.py`](readtax/forecast.py) gives that with a 3σ range.
+5. **What is only noise?** A fork takes 6 to 7 MiB by itself when it starts. The command is handed over
+   first and waits 25 s, until that is done, and a second fork is left idle beside it.
+
+Everything is done in throwaway forks, which are always removed. They have no way out to the network unless you
+pass `--sends`, as they may be copies of a server that has one.
+
+## Results
+
+Every number here is computed from [`results/`](results) by `python3 experiments/summary.py results`.
+virtax 0.1.27, Redis 7.2, Python 3.13.
+
+### Is the page accounting right?
+
+A [program](experiments/arena.c) writes 1,000 known pages, and virtax must name exactly those.
+
+| Machine | Runs | Written and listed | Missed | Listed and not written |
+| --- | --- | --- | --- | --- |
+| 1 GiB | 3 | 3,000 | 0 | 0 |
+| 4 GiB | 3 | 3,000 | 0 | 0 |
+
+Reading them instead makes none private. On the 4 GiB machine, taking guest page numbers for offsets would have
+missed 1,790 of the 3,000.
+
+### Can the cost be foretold?
+
+The forecast is made from the page map and the popularity of the keys. It is written and its hash logged
+*before* the reads are drawn, with another seed. One million keys, 5 runs of each row.
+
+| Value | Reads | Pattern | Forecast held | Header pages, median | Memory |
+| --- | --- | --- | --- | --- | --- |
+| 20 B | 1,000 | uniform | 5 of 5 | 955 | 5.3 MiB |
+| 20 B | 10,000 | uniform | 5 of 5 | 6,238 | 26.1 MiB |
+| 20 B | 100,000 | uniform | 5 of 5 | 9,765 | 41.8 MiB |
+| 20 B | 1,000 | Zipf | 5 of 5 | 659 | 4.2 MiB |
+| 20 B | 10,000 | Zipf | 5 of 5 | 4,108 | 17.9 MiB |
+| 20 B | 100,000 | Zipf | 5 of 5 | 9,568 | 41.0 MiB |
+| 200 B | 1,000 | uniform | 5 of 5 | 885 | 5.6 MiB |
+| 200 B | 10,000 | uniform | 5 of 5 | 3,597 | 18.2 MiB |
+| 200 B | 100,000 | uniform | 5 of 5 | 3,907 | 41.1 MiB |
+| 200 B | 1,000 | Zipf | 5 of 5 | 619 | 4.8 MiB |
+| 200 B | 10,000 | Zipf | 5 of 5 | 2,915 | 15.8 MiB |
+| 200 B | 100,000 | Zipf | 5 of 5 | 3,907 | 41.1 MiB |
+
+The forecast is of header pages. *Memory* is everything the fork grew by, replies and kernel included.
+
+Given the exact reads, the same map names the exact pages: in these 60 runs **no foretold page was missed**. One or
+two others appear in most runs. For each point they are the same one or two every time, also with NO-TOUCH and for
+keys that do not exist, so they are not stamps: Redis writes to them for reasons of its own.
+
+### What does it come to on a worker?
+
+Eight forks at once, each with 100,000 Zipf reads of its own. Median of 6 runs, in turning order, MiB a fork.
+
+| Value | Fleet | Grown by the reads | All its own memory |
+| --- | --- | --- | --- |
+| 20 B | reads | 40.9 | 50.8 |
+| 20 B | reads, NO-TOUCH | 3.6 | 13.5 |
+| 20 B | idle | 0.2 | 7.4 |
+| 200 B | reads | 41.2 | 51.2 |
+| 200 B | reads, NO-TOUCH | 26.3 | 36.1 |
+| 200 B | idle | 0.2 | 7.3 |
+
+With 200-byte values, NO-TOUCH saves the same thing, the stamps (15 MiB), but 26 MiB remain. Those are replies: this
+client sends all its requests at once and Redis holds the answers. Asked one at a time, the same 100,000 NO-TOUCH
+reads cost 2.0 MiB (3 of 3 runs, [`replies.py`](experiments/replies.py)). So measure with a client like your own.
+
+### CPython
+
+A million objects, foretold from their addresses. 3 runs.
+
+| Data | Foretold and private | Missed | Grew by |
+| --- | --- | --- | --- |
+| objects | 41,354 | 0 | 55.5 MiB |
+| objects, after `gc.freeze()` | 41,356 | 0 | 55.6 MiB |
+| `array` of the same numbers | none foretold | 0 | 1.6 MiB |
+
+`gc.freeze()` keeps the garbage collector from writing to objects. It does not stop reads from counting
+references, and here those reach every page.
+
+### Is it slower too?
+
+@@LATENCY@@
+
+## Limits
+
+- **x86-64 only.** Machines that were grown while running are refused.
+- **Names are what a page is used for now**, which need not be what wrote it.
+- **Finding Redis's values needs `DEBUG OBJECT`**, so `forecast --redis` is for a copy in a lab. Start Redis with
+  `--enable-debug-command local`. `explain` and `run` do not need it.
+- **`NO-TOUCH` is not free.** Reads no longer count as use, so LRU and LFU eviction see those keys as idle. Leave it
+  off if you rely on `maxmemory` eviction.
+- **Less private memory does not by itself fit more forks.** By default virtax reserves each machine's full memory;
+  it takes `overcommit` or `put_away` to use what is saved.
+- **The forecast needs the popularity of the keys** (`--weights` or `--trace`), or assumes that all are read alike.
+- Only Redis 7.2 and Python 3.13 were measured, at one million values or objects.
+- It reads virtax's module interface at version 2, and refuses any other.
+
+## What is new
+
+That reads can write is well known. Redis's source says so where it stamps values, Instagram wrote about it for
+CPython, and other entries measure related things on virtax: vxpg finds PostgreSQL's hint bits, kiln compares
+forks before and after `VACUUM FREEZE`, and awayctl shows how much of a machine is shared. What we did not find elsewhere:
+
+- each private page of a fork traced to the object in the guest that caused it, and checked as a set, both ways;
+- the cost foretold from a workload's popularity, sealed before the run, and held to a range;
+- that as a command with a budget and an exit status, for any program.
+
+## Layout
+
+`readtax/` is the tool (Python, standard library only), `guest/helper.c` what runs inside a fork,
+`experiments/` one script for each table above, `results/` what they wrote.
+
+MIT licence. Not affiliated with virtax. Built with AI help (Claude Code).
