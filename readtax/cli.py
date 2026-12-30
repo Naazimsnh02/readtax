@@ -82,7 +82,7 @@ def forecast(options):
     told.write(options.out)
     mean, deviation = told.pages()
     print(f"{len(offsets)} objects have their headers on {len(told.rates)} pages ({mib(len(told.rates)):.1f} MiB, the most this can cost).\n"
-          f"{touches} touches will make {mean:.0f}{'' if certain is not None else f' ± {3 * deviation:.0f}'} of them private: {mib(mean):.1f} MiB a fork.\n"
+          f"{touches} touches will make {mean:.0f}{'' if certain is not None else f' ± {3 * deviation:.0f}'} of them private: {mib(mean):.1f} MiB a fork, before replies and the like.\n"
           f"Written to {options.out}. Hold a run against it: readtax run {options.point} --forecast {options.out} -- COMMAND")
     return {"pages": mean, "deviation": deviation, "most": len(told.rates)}, 0
 
@@ -110,6 +110,7 @@ def run(options):
               f"Observed: {held['observed']}. {'It holds.' if held['holds'] else 'IT DOES NOT HOLD.'}")
         if "missed" in held:
             print(f"Page by page: {held['correct']} right, {held['missed']} missed, {held['unexpected']} not predicted.")
+        print(f"The other {held['outside the headers']} new pages hold no header: replies, tables, the kernel's own. They are not forecast.")
         code = 0 if held["holds"] else WRONG
     if options.budget is not None:
         told["budget"] = options.budget
