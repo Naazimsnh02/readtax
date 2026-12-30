@@ -14,6 +14,7 @@ from readtax.forecast import Forecast, by_page  # noqa: E402
 from readtax.layout import Layout  # noqa: E402
 
 REDIS = "docker.io/library/redis:7.2-alpine"
+KEYS_1M = 1_000_000
 OUT = ROOT / "results"
 
 
