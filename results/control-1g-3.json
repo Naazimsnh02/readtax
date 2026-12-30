@@ -1,0 +1,186 @@
+{
+ "about": {
+  "seed": 3,
+  "memory_gib": 1,
+  "virtax": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+  "kernel": "7.0.0-1020-azure"
+ },
+ "rows": [
+  {
+   "does": "write",
+   "pages asked": 1000,
+   "foretold": 1000,
+   "observed": 1000,
+   "correct": 1000,
+   "missed": 0,
+   "not foretold": 0,
+   "owned before": 0,
+   "above the hole": 0,
+   "missed if the hole is ignored": 0,
+   "seconds": 0.090519545,
+   "size": 1073741824,
+   "acquired": 1081,
+   "released": 0,
+   "net": 1081,
+   "own before": 1884,
+   "own after": 2965,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": {
+    "acquired": 29,
+    "released": 0,
+    "net": 29,
+    "own before": 1857,
+    "own after": 1886,
+    "put away": 0,
+    "zero entries": 0
+   },
+   "owners": [
+    {
+     "pages": 1001,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 42,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 15,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 14,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[heap]"
+    },
+    {
+     "pages": 3,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[stack]"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "/arena"
+    }
+   ]
+  },
+  {
+   "does": "read",
+   "pages asked": 1000,
+   "foretold": 0,
+   "observed": 0,
+   "correct": 0,
+   "missed": 0,
+   "not foretold": 0,
+   "owned before": 0,
+   "above the hole": 0,
+   "missed if the hole is ignored": 0,
+   "seconds": 0.016592486,
+   "size": 1073741824,
+   "acquired": 81,
+   "released": 0,
+   "net": 81,
+   "own before": 1840,
+   "own after": 1921,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": {
+    "acquired": 28,
+    "released": 0,
+    "net": 28,
+    "own before": 1826,
+    "own after": 1854,
+    "put away": 0,
+    "zero entries": 0
+   },
+   "owners": [
+    {
+     "pages": 42,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 15,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 14,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[heap]"
+    },
+    {
+     "pages": 3,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[stack]"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "/arena"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "arena",
+     "what": "[anonymous]"
+    }
+   ]
+  }
+ ]
+}

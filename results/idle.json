@@ -1,0 +1,151 @@
+{
+ "about": {
+  "keys": 200000,
+  "value size": 20,
+  "used_memory": 20725200,
+  "virtax": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+  "kernel": "7.0.0-1018-aws"
+ },
+ "rows": [
+  {
+   "second": 0,
+   "own": 1535,
+   "new": 1535,
+   "gone": 0,
+   "most of the new": "545 slab; 346 program memory, no process found; 324 other; 207 tmpfs and shared memory"
+  },
+  {
+   "second": 3,
+   "own": 1614,
+   "new": 79,
+   "gone": 0,
+   "most of the new": "44 other; 26 slab; 5 redis-server [anonymous]; 3 program memory, no process found"
+  },
+  {
+   "second": 6,
+   "own": 1672,
+   "new": 58,
+   "gone": 0,
+   "most of the new": "27 redis-server [anonymous]; 13 slab; 10 other; 4 file cache"
+  },
+  {
+   "second": 9,
+   "own": 1677,
+   "new": 5,
+   "gone": 0,
+   "most of the new": "4 other; 1 program memory, no process found"
+  },
+  {
+   "second": 12,
+   "own": 1681,
+   "new": 4,
+   "gone": 0,
+   "most of the new": "2 program memory, no process found; 1 slab; 1 other"
+  },
+  {
+   "second": 15,
+   "own": 1681,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 18,
+   "own": 1681,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 21,
+   "own": 1681,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 24,
+   "own": 1694,
+   "new": 13,
+   "gone": 0,
+   "most of the new": "11 slab; 2 other"
+  },
+  {
+   "second": 27,
+   "own": 1694,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 30,
+   "own": 1694,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 33,
+   "own": 1694,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 36,
+   "own": 1696,
+   "new": 2,
+   "gone": 0,
+   "most of the new": "1 slab; 1 program memory, no process found"
+  },
+  {
+   "second": 39,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 42,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 45,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 48,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 51,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 55,
+   "own": 1696,
+   "new": 0,
+   "gone": 0,
+   "most of the new": ""
+  },
+  {
+   "second": 58,
+   "own": 1702,
+   "new": 6,
+   "gone": 0,
+   "most of the new": "4 other; 2 slab"
+  }
+ ]
+}

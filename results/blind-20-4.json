@@ -1,0 +1,706 @@
+{
+ "about": {
+  "seed": 4,
+  "header pages": 9766,
+  "keys": 1000000,
+  "value size": 20,
+  "used_memory": 97416896,
+  "virtax": "vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.",
+  "kernel": "7.0.0-1020-azure"
+ },
+ "rows": [
+  {
+   "pattern": "uniform",
+   "reads": 1000,
+   "how": "touch",
+   "forecast": 950.6,
+   "range": "930 to 971",
+   "observed": 955,
+   "holds": true,
+   "correct": 954,
+   "missed": 0,
+   "not foretold": 1,
+   "not foretold pages": [
+    172533
+   ],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 950.6,
+    "low": 930,
+    "high": 971,
+    "observed": 955,
+    "outside the headers": 423,
+    "holds": true
+   },
+   "seconds": 0.164549912,
+   "size": 1073741824,
+   "acquired": 1378,
+   "released": 0,
+   "net": 1378,
+   "own before": 1962,
+   "own after": 3340,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 986,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 243,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 63,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 51,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 19,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 13,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "free"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "uniform",
+   "reads": 10000,
+   "how": "touch",
+   "forecast": 6258.5,
+   "range": "6165 to 6352",
+   "observed": 6244,
+   "holds": true,
+   "correct": 6244,
+   "missed": 0,
+   "not foretold": 0,
+   "not foretold pages": [],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 6258.5,
+    "low": 6165,
+    "high": 6352,
+    "observed": 6244,
+    "outside the headers": 466,
+    "holds": true
+   },
+   "seconds": 1.481330713,
+   "size": 1073741824,
+   "acquired": 6710,
+   "released": 0,
+   "net": 6710,
+   "own before": 1963,
+   "own after": 8673,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 6280,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 244,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 100,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 57,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 21,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 5,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "free"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "uniform",
+   "reads": 100000,
+   "how": "touch",
+   "forecast": 9765.6,
+   "range": "9763 to 9768",
+   "observed": 9765,
+   "holds": true,
+   "correct": 9765,
+   "missed": 0,
+   "not foretold": 0,
+   "not foretold pages": [],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 9765.6,
+    "low": 9763,
+    "high": 9768,
+    "observed": 9765,
+    "outside the headers": 941,
+    "holds": true
+   },
+   "seconds": 2.723191485,
+   "size": 1073741824,
+   "acquired": 10706,
+   "released": 0,
+   "net": 10706,
+   "own before": 2652,
+   "own after": 13358,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 9802,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 560,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 248,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 56,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 30,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 8,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "free"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    }
+   ]
+  },
+  {
+   "pattern": "zipf 1.0",
+   "reads": 1000,
+   "how": "touch",
+   "forecast": 670.5,
+   "range": "627 to 714",
+   "observed": 642,
+   "holds": true,
+   "correct": 641,
+   "missed": 0,
+   "not foretold": 1,
+   "not foretold pages": [
+    172533
+   ],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 670.5,
+    "low": 627,
+    "high": 714,
+    "observed": 642,
+    "outside the headers": 419,
+    "holds": true
+   },
+   "seconds": 0.157710511,
+   "size": 1073741824,
+   "acquired": 1061,
+   "released": 0,
+   "net": 1061,
+   "own before": 2000,
+   "own after": 3061,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 674,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 243,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 57,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 45,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 22,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 17,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "free"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "zipf 1.0",
+   "reads": 10000,
+   "how": "touch",
+   "forecast": 4129.1,
+   "range": "4020 to 4239",
+   "observed": 4169,
+   "holds": true,
+   "correct": 4168,
+   "missed": 0,
+   "not foretold": 1,
+   "not foretold pages": [
+    172533
+   ],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 4129.1,
+    "low": 4020,
+    "high": 4239,
+    "observed": 4169,
+    "outside the headers": 427,
+    "holds": true
+   },
+   "seconds": 0.761173484,
+   "size": 1073741824,
+   "acquired": 4596,
+   "released": 0,
+   "net": 4596,
+   "own before": 1938,
+   "own after": 6534,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 4204,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 244,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 65,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 55,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 25,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "zipf 1.0",
+   "reads": 100000,
+   "how": "touch",
+   "forecast": 9570.8,
+   "range": "9530 to 9612",
+   "observed": 9555,
+   "holds": true,
+   "correct": 9555,
+   "missed": 0,
+   "not foretold": 0,
+   "not foretold pages": [],
+   "owned before": 0,
+   "blind": {
+    "header pages": 9766,
+    "owned before": 0,
+    "forecast": 9570.8,
+    "low": 9530,
+    "high": 9612,
+    "observed": 9555,
+    "outside the headers": 969,
+    "holds": true
+   },
+   "seconds": 2.606198032,
+   "size": 1073741824,
+   "acquired": 10524,
+   "released": 0,
+   "net": 10524,
+   "own before": 2668,
+   "own after": 13192,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 9594,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 581,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 263,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 55,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 28,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "zipf 1.0",
+   "reads": 10000,
+   "how": "NO-TOUCH",
+   "forecast": "",
+   "range": "",
+   "observed": 1,
+   "holds": "",
+   "correct": 0,
+   "missed": 0,
+   "not foretold": 1,
+   "not foretold pages": [
+    172533
+   ],
+   "owned before": 0,
+   "blind": {},
+   "seconds": 0.147574252,
+   "size": 1073741824,
+   "acquired": 476,
+   "released": 0,
+   "net": 476,
+   "own before": 2010,
+   "own after": 2486,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 245,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 91,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 69,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 40,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 20,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 7,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "free"
+    },
+    {
+     "pages": 3,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    },
+    {
+     "pages": 1,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[stack]"
+    }
+   ]
+  },
+  {
+   "pattern": "zipf 1.0",
+   "reads": 10000,
+   "how": "missing keys",
+   "forecast": "",
+   "range": "",
+   "observed": 1,
+   "holds": "",
+   "correct": 0,
+   "missed": 0,
+   "not foretold": 1,
+   "not foretold pages": [
+    172533
+   ],
+   "owned before": 0,
+   "blind": {},
+   "seconds": 0.08498659,
+   "size": 1073741824,
+   "acquired": 480,
+   "released": 0,
+   "net": 480,
+   "own before": 1973,
+   "own after": 2453,
+   "put away": 0,
+   "zero entries": 0,
+   "idle": null,
+   "owners": [
+    {
+     "pages": 241,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "program memory, no process found"
+    },
+    {
+     "pages": 129,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "other"
+    },
+    {
+     "pages": 56,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "page tables"
+    },
+    {
+     "pages": 30,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "[anonymous]"
+    },
+    {
+     "pages": 22,
+     "kind": "kernel",
+     "pid": null,
+     "program": null,
+     "what": "slab"
+    },
+    {
+     "pages": 2,
+     "kind": "process",
+     "pid": 1,
+     "program": "redis-server",
+     "what": "/usr/local/bin/redis-server"
+    }
+   ]
+  }
+ ]
+}

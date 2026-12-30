@@ -1,6 +1,5 @@
 __pycache__/
 *.pyc
 /build/
-/results/
 .virtax-state/
 cluster.toml
