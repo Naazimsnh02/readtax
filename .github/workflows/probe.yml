@@ -5,12 +5,17 @@ on:
 permissions:
   contents: read
 jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -t .
   probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s tests -t .
       - run: bash scripts/install-virtax.sh
       - run: python3 experiments/probe.py
       - run: cat results/probe.md >> "$GITHUB_STEP_SUMMARY"

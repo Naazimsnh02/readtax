@@ -9,6 +9,7 @@ import pathlib
 import random
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from readtax import vx
@@ -78,8 +79,9 @@ def main():
         ("GET scattered", dict(op="redis_get", keys=scattered), header_set, touched(scattered)),
         ("GET scattered, NO-TOUCH", dict(op="redis_get", keys=scattered, no_touch=True), header_set, set()),
     ]
-    results = []
-    for number, (name, request, scope, predicted) in enumerate(arms):
+
+    def measure(numbered):
+        number, (name, request, scope, predicted) = numbered
         machine = vx.fork(point, network, f"arm-{number}")
         time.sleep(SETTLE)
         first = vx.owned(machine)
@@ -93,14 +95,19 @@ def main():
         elif request:
             moved = sum(a != b for a, b in zip(headers, vx.ask(machine, op="redis_map", keys=KEYS)["frames"]))
         observed = after & scope
-        results.append({
+        row = {
             "arm": name, "answer": answer, "predicted": len(predicted), "observed": len(observed),
             "correct": len(observed & predicted), "missed": len(predicted - observed),
             "unexpected": len(observed - predicted), "in scope before": len(before & scope),
             "all new pages": len(after - before), "own before": len(before), "own after": len(after),
-            "module count": last["held"] + last["away"], "pages that moved": moved})
-        print(json.dumps(results[-1]), flush=True)
+            "module count": last["held"] + last["away"], "pages that moved": moved}
+        print(json.dumps(row), flush=True)
         vx.remove(machine)
+        return row
+
+    # Pages are counted, not timed, and each fork has a layer of its own: they may run together.
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(measure, enumerate(arms)))
 
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
